@@ -7,10 +7,41 @@
 
   <button type="button" id="scan-button">Scan room QR code</button>
 
-  <div id="reader"></div>
+  <div id="reader" style="max-width: 1000px"></div>
+  <p id="scan-result"></p>
+  <form id="checkin-form" method="post" action="/checkin">
+    <input type="hidden" id="room" name="room">
+  </form>
 
   <section>
     <h2>Attendance</h2>
     <p>No check-ins yet.</p>
   </section>
+
+  {# QR scanning feature (html5-qrcode + JavaScript below) was added with the help of AI (Claude). #}
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script>
+    const scanButton = document.getElementById("scan-button");
+    const scanner = new Html5Qrcode("reader");
+
+    scanButton.addEventListener("click", () => {
+      scanButton.disabled = true;
+
+      scanner.start(
+        { facingMode: "environment" },
+        { fps: 10 },
+        (decodedText) => {
+          document.getElementById("scan-result").textContent =
+            "Scanned room: " + decodedText;
+          document.getElementById("room").value = decodedText;
+          scanner.stop().then(() => {
+            document.getElementById("checkin-form").submit();
+          });
+        }
+      ).catch((error) => {
+        scanButton.disabled = false;
+        alert("Could not start the camera: " + error);
+      });
+    });
+  </script>
 {% endblock %}
