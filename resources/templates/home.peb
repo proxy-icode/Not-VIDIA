@@ -1,0 +1,16 @@
+{% extends "base.peb" %}
+
+{% block title %}Check in{% endblock %}
+
+{% block body %}
+  <h1>Check-in</h1>
+
+  <button type="button" id="scan-button">Scan room QR code</button>
+
+  <div id="reader"></div>
+
+  <section>
+    <h2>Attendance</h2>
+    <p>No check-ins yet.</p>
+  </section>
+{% endblock %}
