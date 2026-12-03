@@ -1,0 +1,9 @@
+# Compiled output
+out/
+build/
+
+# Gradle cache
+.gradle/
+
+# macOS system files
+.DS_Store
