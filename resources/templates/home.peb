@@ -15,12 +15,31 @@
 
   <section>
     <h2>Attendance</h2>
-    <p>No check-ins yet.</p>
+    <p id="no-checkins">No check-ins yet.</p>
+    <ul id="attendance-list"></ul>
   </section>
 
   {# QR scanning feature (html5-qrcode + JavaScript below) was added with the help of AI (Claude). #}
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script>
+        function loadRecords() {
+      return JSON.parse(localStorage.getItem("attendance") || "[]");
+    }
+
+    function showRecords() {
+      const records = loadRecords();
+      const list = document.getElementById("attendance-list");
+      list.innerHTML = "";
+      document.getElementById("no-checkins").hidden = records.length > 0;
+      for (const record of records) {
+        const item = document.createElement("li");
+        item.textContent = record.room + " — " + record.date + ", " + record.time;
+        list.appendChild(item);
+      }
+    }
+
+    showRecords();
+
     const scanButton = document.getElementById("scan-button");
     const scanner = new Html5Qrcode("reader");
 
@@ -31,6 +50,15 @@
         { facingMode: "environment" },
         { fps: 10 },
         (decodedText) => {
+          const now = new Date();
+          const records = loadRecords();
+          records.push({
+            room: decodedText,
+            date: now.toLocaleDateString(),
+            time: now.toLocaleTimeString()
+          });
+          localStorage.setItem("attendance", JSON.stringify(records));
+          showRecords();
           document.getElementById("scan-result").textContent =
             "Scanned room: " + decodedText;
           document.getElementById("room").value = decodedText;
