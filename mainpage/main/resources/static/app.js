@@ -4,6 +4,7 @@ const drawerClose = document.querySelector('.drawer-close');
 const toast = document.querySelector('#toast');
 let selectedDate = new Date();
 let selectedView = 'day';
+let selectedDeliveryMode = 'ALL';
 let previouslyFocused = null;
 let toastTimer;
 
@@ -69,6 +70,7 @@ function createFeatureIcon(name) {
 function renderFeatureIcons() {
 
   function iconName(element) {
+    if (element.dataset.icon) return element.dataset.icon;
     const container = element.closest('a, button');
     const href = container?.getAttribute('href') || '';
     if (element.classList.contains('campus-mark')) return 'map';
@@ -86,7 +88,7 @@ function renderFeatureIcons() {
     return null;
   }
 
-  const targets = '.nav-icon, .feature-icon, .service-icon, .mobile-nav a > span:first-child, .mobile-nav button > span:first-child, .campus-mark, .hero-symbol';
+  const targets = '.nav-icon, .feature-icon, .service-icon, .mobile-nav a > span:first-child, .mobile-nav button > span:first-child, .campus-mark, .hero-symbol, .overview-icon[data-icon]';
   document.querySelectorAll(targets).forEach((element) => {
     const name = iconName(element);
     if (!name) return;
@@ -139,8 +141,12 @@ function renderSessions(payload) {
   list.replaceChildren();
   const sessions = payload.sessions || [];
   const query = document.querySelector('[data-session-search]').value.trim().toLocaleLowerCase();
-  const visibleSessions = sessions.filter((session) => !query || [session.title, session.moduleName, session.moduleCode, session.location, session.moduleLecturer]
-    .some((value) => (value || '').toLocaleLowerCase().includes(query)));
+  const visibleSessions = sessions.filter((session) => {
+    const matchesQuery = !query || [session.title, session.moduleName, session.moduleCode, session.location, session.moduleLecturer]
+      .some((value) => (value || '').toLocaleLowerCase().includes(query));
+    const matchesMode = selectedDeliveryMode === 'ALL' || session.deliveryMode === selectedDeliveryMode;
+    return matchesQuery && matchesMode;
+  });
   const now = new Date();
   const next = sessions.find((session) => new Date(`${session.date}T${session.startTime}`) >= now)
     || (payload.sampleData ? sessions[0] : null);
@@ -148,7 +154,7 @@ function renderSessions(payload) {
   if (!sessions.length) {
     list.append(makeText('p', 'empty-state', 'Nothing scheduled for this date. Enjoy the breathing space.'));
   } else if (!visibleSessions.length) {
-    list.append(makeText('p', 'empty-state', `No sessions match “${query}”. Try a module, room or title.`));
+    list.append(makeText('p', 'empty-state', 'No sessions match these filters. Choose another type or clear your search.'));
   } else {
     let previousDate = '';
     visibleSessions.forEach((session) => {
@@ -173,11 +179,17 @@ function renderSessions(payload) {
 
   document.querySelector('[data-session-source]').textContent = payload.sampleData ? 'Example schedule' : 'From your timetable';
   document.querySelector('[data-session-summary]').textContent = sessions.length
-    ? `${visibleSessions.length}${query ? ` of ${sessions.length}` : ''} session${visibleSessions.length === 1 ? '' : 's'} in this view`
+    ? `${visibleSessions.length}${query || selectedDeliveryMode !== 'ALL' ? ` of ${sessions.length}` : ''} session${visibleSessions.length === 1 ? '' : 's'} in this view`
     : 'See your teaching sessions';
   document.querySelector('[data-schedule-note]').textContent = payload.sampleData
     ? 'This example helps show how timetable data will appear.'
     : 'Your saved timetable, including room and access details.';
+
+  document.querySelectorAll('[data-delivery-filter]').forEach((button) => {
+    const active = button.dataset.deliveryFilter === selectedDeliveryMode;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
 
   const title = document.querySelector('#next-session-heading');
   const nextTime = document.querySelector('[data-next-time]');
@@ -274,6 +286,20 @@ function renderNotifications(payload) {
 
 function renderDashboard(payload) {
   window.currentDashboardPayload = payload;
+  const sessions = payload.sessions || [];
+  const date = new Date(`${payload.date}T12:00:00`);
+  const period = payload.view === 'month'
+    ? formatDate(date, { month: 'long', year: 'numeric' })
+    : payload.view === 'week'
+      ? `Week of ${formatDate(date, { day: 'numeric', month: 'short' })}`
+      : formatDate(date, { weekday: 'long', day: 'numeric', month: 'short' });
+  document.querySelector('[data-overview-period]').textContent = period;
+  document.querySelector('#overview-heading').textContent = payload.view === 'day'
+    ? 'Your day at a glance'
+    : payload.view === 'week' ? 'Your week at a glance' : 'Your month at a glance';
+  document.querySelector('[data-stat-total]').textContent = String(sessions.length);
+  document.querySelector('[data-stat-campus]').textContent = String(sessions.filter((session) => session.deliveryMode === 'IN_PERSON').length);
+  document.querySelector('[data-stat-online]').textContent = String(sessions.filter((session) => session.deliveryMode === 'ONLINE').length);
   document.querySelector('[data-data-source-note]').textContent = payload.sampleData
     ? 'Timetable and reminders below are example feature data.'
     : 'Timetable and reminders are connected to the app modules.';
@@ -380,6 +406,13 @@ document.querySelector('[data-today]').addEventListener('click', () => setSelect
 document.querySelector('[data-refresh]').addEventListener('click', loadDashboard);
 document.querySelector('[data-session-search]').addEventListener('input', () => {
   if (window.currentDashboardPayload) renderSessions(window.currentDashboardPayload);
+});
+document.querySelectorAll('[data-delivery-filter]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const requestedMode = button.dataset.deliveryFilter;
+    selectedDeliveryMode = requestedMode === selectedDeliveryMode && requestedMode !== 'ALL' ? 'ALL' : requestedMode;
+    if (window.currentDashboardPayload) renderSessions(window.currentDashboardPayload);
+  });
 });
 document.querySelectorAll('.side-nav a[href^="#"], .mobile-nav a[href^="#"]').forEach((link) => {
   link.addEventListener('click', () => {
