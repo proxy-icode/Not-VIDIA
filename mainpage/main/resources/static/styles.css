@@ -220,3 +220,80 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .checkin-guidance ul { display: grid; gap: 8px; margin: 10px 0; padding-left: 20px; color: #526158; font-size: 12px; line-height: 1.55; }
 .checkin-guidance a { color: var(--green); font-size: 12px; font-weight: 750; text-decoration: none; }
 @media (max-width: 560px) { .checkin-page { padding: 25px 0 35px; } .checkin-card, .checkin-history, .checkin-guidance { padding: 16px; } }
+
+.schedule-search-label { margin-left: auto; color: var(--muted); font-size: 11px; font-weight: 700; }
+.schedule-search { width: 190px; min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); font: inherit; font-size: 11px; }
+.schedule-search:focus-visible, .schedule-controls button:focus-visible { outline: 3px solid rgb(37 112 62 / 24%); outline-offset: 2px; }
+.refresh-button:disabled { cursor: wait; opacity: .65; }
+@media (max-width: 760px) { .schedule-search-label { margin-left: 0; } .schedule-search { flex: 1 1 190px; } }
+
+/* Imperial inspired student dashboard palette and typography. */
+:root {
+  --green: #003e74;
+  --green-dark: #002147;
+  --green-bright: #70b8e8;
+  --green-wash: #e8f2f8;
+  --ink: #172b3e;
+  --muted: #627384;
+  --paper: #f3f6f8;
+  --line: #dce4ea;
+  --shadow: 0 12px 34px rgb(0 33 71 / 8%);
+  --font: Arial, "Helvetica Neue", Helvetica, sans-serif;
+}
+body { font-family: var(--font); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline-color: #006eaf; }
+.sidebar { background: #002147; }
+.brand-mark { border-radius: 4px; background: #006eaf; }
+.brand-name > span { color: #70b8e8; }
+.nav-link { border-radius: 3px; }
+.nav-link.active { background: #006eaf; }
+.nav-badge { background: #e8f2f8; color: #002147; }
+.main-content { background: var(--paper); }
+.topbar { border-bottom-color: var(--line); }
+.welcome-row h1, .panel-heading h2, .drawer-heading h2, .campus-card h2, .services-heading h2 { letter-spacing: -.55px; }
+.welcome-row h1 { font-size: clamp(30px, 3.2vw, 42px); }
+.eyebrow-line { background: #c81e78; }
+.button { border-radius: 3px; }
+.button-light { color: var(--green); }
+.button-light:hover { background: var(--green-wash); }
+.prototype-note { border-color: #d5e4ee; border-radius: 3px; background: #edf4f8; color: #415a6d; }
+.prototype-note > span { border-color: #c5d9e6; color: var(--green); }
+.prototype-note strong { color: var(--green-dark); }
+.hero-card { border-radius: 3px; background: linear-gradient(112deg, #002147 0%, #003e74 67%, #006eaf 100%); box-shadow: 0 17px 35px rgb(0 33 71 / 15%); }
+.hero-label { color: #d4e7f4; }
+.pulse-dot { background: #c81e78; box-shadow: 0 0 0 4px rgb(200 30 120 / 20%); }
+.hero-lecturer { color: #c3dbea; }
+.hero-foot { background: #001a37a8; }
+.hero-symbol { color: #b7dcf1; }
+.feature-card, .panel, .service-card { border-radius: 4px; box-shadow: 0 5px 18px rgb(0 33 71 / 4%); }
+.feature-card:hover, .service-card:hover { border-color: #8bbbd8; }
+.green-icon, .light-icon { background: #e8f2f8; color: #003e74; }
+.dark-icon { background: #002147; color: #fff; }
+.inline-count { background: var(--green-wash); color: var(--green); }
+.view-switch { border-radius: 4px; background: #f2f6f8; }
+.view-switch button, .today-button, .date-step, .schedule-search { border-radius: 3px; }
+.view-switch button.active { background: #003e74; }
+.date-step, .today-button, .text-button, .session-meta a { color: #003e74; }
+.timeline-mark::before { background: #d7e3eb; }
+.timeline-mark::after { border-color: #6ea6c9; }
+.session-row.is-next .timeline-mark::after { border-color: #003e74; background: #70b8e8; box-shadow: 0 0 0 4px #e0eef6; }
+.session-card { border-color: #e3eaf0; border-radius: 4px; background: #fbfcfd; }
+.session-row.is-next .session-card { border-color: #b9d4e4; background: #f1f7fa; }
+.session-kind, .session-badge, .timeline-date { color: #003e74; }
+.session-badge { background: #e2eff7; }
+.session-access { color: #4f6879; }
+.notice-icon { background: #e8f2f8; color: #003e74; }
+.notice-icon.room { background: #f8eaf1; color: #9f004e; }
+.notice-icon.assignment { background: #e8f2f8; color: #003e74; }
+.unread-dot, .notification-dot { background: #c81e78; }
+.campus-card { border-radius: 4px; background: #e8f2f8; color: #002147; }
+.campus-kicker, .campus-card p { color: #526b7e; }
+.campus-mark { color: #006eaf; }
+.service-green, .service-soft { background: #e8f2f8; color: #003e74; }
+.service-black { background: #002147; color: #fff; }
+.toast { border-radius: 4px; }
+.notification-drawer { border-left: 4px solid #003e74; }
+.checkin-card, .checkin-history, .checkin-guidance { border-radius: 4px; }
+.checkin-step > span, .checkin-scan-button { background: #003e74; }
+.checkin-scan-button { border-radius: 3px; }
+@media (max-width: 760px) { .sidebar { background: #002147; } }

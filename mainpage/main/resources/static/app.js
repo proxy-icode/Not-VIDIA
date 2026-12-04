@@ -87,15 +87,20 @@ function renderSessions(payload) {
   const list = document.querySelector('[data-session-list]');
   list.replaceChildren();
   const sessions = payload.sessions || [];
+  const query = document.querySelector('[data-session-search]').value.trim().toLocaleLowerCase();
+  const visibleSessions = sessions.filter((session) => !query || [session.title, session.moduleName, session.moduleCode, session.location, session.moduleLecturer]
+    .some((value) => (value || '').toLocaleLowerCase().includes(query)));
   const now = new Date();
   const next = sessions.find((session) => new Date(`${session.date}T${session.startTime}`) >= now)
     || (payload.sampleData ? sessions[0] : null);
 
   if (!sessions.length) {
     list.append(makeText('p', 'empty-state', 'Nothing scheduled for this date. Enjoy the breathing space.'));
+  } else if (!visibleSessions.length) {
+    list.append(makeText('p', 'empty-state', `No sessions match “${query}”. Try a module, room or title.`));
   } else {
     let previousDate = '';
-    sessions.forEach((session) => {
+    visibleSessions.forEach((session) => {
       if (payload.view !== 'day' && session.date !== previousDate) {
         list.append(makeText('p', 'timeline-date', formatDate(new Date(`${session.date}T12:00:00`), {
           weekday: 'long', day: 'numeric', month: 'short'
@@ -117,7 +122,7 @@ function renderSessions(payload) {
 
   document.querySelector('[data-session-source]').textContent = payload.sampleData ? 'Example schedule' : 'From your timetable';
   document.querySelector('[data-session-summary]').textContent = sessions.length
-    ? `${sessions.length} session${sessions.length === 1 ? '' : 's'} in this view`
+    ? `${visibleSessions.length}${query ? ` of ${sessions.length}` : ''} session${visibleSessions.length === 1 ? '' : 's'} in this view`
     : 'See your teaching sessions';
   document.querySelector('[data-schedule-note]').textContent = payload.sampleData
     ? 'This example helps show how timetable data will appear.'
@@ -214,6 +219,7 @@ function renderNotifications(payload) {
 }
 
 function renderDashboard(payload) {
+  window.currentDashboardPayload = payload;
   document.querySelector('[data-data-source-note]').textContent = payload.sampleData
     ? 'Timetable and reminders below are example feature data.'
     : 'Timetable and reminders are connected to the app modules.';
@@ -223,6 +229,11 @@ function renderDashboard(payload) {
 
 async function loadDashboard() {
   const params = new URLSearchParams({ date: localDateKey(selectedDate), view: selectedView });
+  const refreshButton = document.querySelector('[data-refresh]');
+  const source = document.querySelector('[data-session-source]');
+  refreshButton.disabled = true;
+  refreshButton.textContent = 'Loading…';
+  source.textContent = 'Updating…';
   try {
     const response = await fetch(`/api/dashboard?${params}`, { headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error('Dashboard data is unavailable');
@@ -237,7 +248,21 @@ async function loadDashboard() {
     document.querySelector('[data-next-lecturer]').textContent = '';
     document.querySelector('[data-check-in-link]').hidden = true;
     document.querySelector('[data-checkin-note]').textContent = 'Run the Ktor app to connect timetable and check-in features.';
+    source.textContent = 'Offline';
+  } finally {
+    refreshButton.disabled = false;
+    refreshButton.textContent = 'Refresh';
   }
+}
+
+function shiftMonth(date, amount) {
+  const shifted = new Date(date);
+  const originalDay = shifted.getDate();
+  shifted.setDate(1);
+  shifted.setMonth(shifted.getMonth() + amount);
+  const finalDay = new Date(shifted.getFullYear(), shifted.getMonth() + 1, 0).getDate();
+  shifted.setDate(Math.min(originalDay, finalDay));
+  return shifted;
 }
 
 function setSelectedDate(date) {
@@ -288,12 +313,19 @@ document.querySelectorAll('[data-date-step]').forEach((button) => {
   button.addEventListener('click', () => {
     const nextDate = new Date(selectedDate);
     if (selectedView === 'week') nextDate.setDate(nextDate.getDate() + (Number(button.dataset.dateStep) * 7));
-    else if (selectedView === 'month') nextDate.setMonth(nextDate.getMonth() + Number(button.dataset.dateStep));
+    else if (selectedView === 'month') {
+      setSelectedDate(shiftMonth(nextDate, Number(button.dataset.dateStep)));
+      return;
+    }
     else nextDate.setDate(nextDate.getDate() + Number(button.dataset.dateStep));
     setSelectedDate(nextDate);
   });
 });
 document.querySelector('[data-today]').addEventListener('click', () => setSelectedDate(new Date()));
+document.querySelector('[data-refresh]').addEventListener('click', loadDashboard);
+document.querySelector('[data-session-search]').addEventListener('input', () => {
+  if (window.currentDashboardPayload) renderSessions(window.currentDashboardPayload);
+});
 document.querySelectorAll('.side-nav a[href^="#"], .mobile-nav a[href^="#"]').forEach((link) => {
   link.addEventListener('click', () => {
     document.querySelectorAll('.side-nav .nav-link[href^="#"]').forEach((item) => {

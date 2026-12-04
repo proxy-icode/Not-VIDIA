@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07130d">
+  <meta name="theme-color" content="#002147">
   <meta name="description" content="A student-built University of Leeds hub for your timetable, check-in and campus links.">
   <title>Student Hub | University of Leeds</title>
   <link rel="stylesheet" href="/styles.css">
@@ -97,6 +97,9 @@
               <button class="date-step" type="button" data-date-step="1" aria-label="Next date">→</button>
               <button class="today-button" type="button" data-today>Today</button>
               <span class="schedule-source" data-session-source>Preview schedule</span>
+              <label class="schedule-search-label" for="session-search">Filter sessions</label>
+              <input class="schedule-search" id="session-search" type="search" data-session-search placeholder="Module, room or title" autocomplete="off">
+              <button class="today-button refresh-button" type="button" data-refresh aria-label="Refresh timetable and notifications">Refresh</button>
             </div>
             <div class="timeline" data-session-list aria-live="polite">
               <article class="session-row"><time>10:00<small>11:00</small></time><span class="timeline-mark"></span><div class="session-card"><span class="session-kind">LECTURE</span><h3>Sample teaching session</h3><p>Run the Ktor app to load timetable details.</p></div></article>
