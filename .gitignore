@@ -1,6 +1,7 @@
 build/
 .kotlin/
 .gradle/
+.gradle-user/
 *.db
 *.db-shm
 *.db-wal
