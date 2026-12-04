@@ -43,6 +43,57 @@ function makeText(tag, className, value) {
   return element;
 }
 
+const iconPaths = {
+    home: 'M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9.5 20v-6h5v6',
+    calendar: 'M7 3v4m10-4v4M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Zm3 8h3m-3 4h3m3-4h2',
+    scan: 'M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3M8 8h3v3H8zm5 5h3v3h-3zm0-5h3m-8 8h3',
+    bell: 'M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 13h4',
+    mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
+    book: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5v15.5m4-14h8m-8 4h8',
+    map: 'M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+    sport: 'M4 8h3l2 3h6l2-3h3v8h-3l-2-3H9l-2 3H4zM12 11v2',
+    events: 'm12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Zm6 11 .9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9L18 14Z'
+};
+
+function createFeatureIcon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', iconPaths[name]);
+  svg.append(path);
+  return svg;
+}
+
+function renderFeatureIcons() {
+
+  function iconName(element) {
+    const container = element.closest('a, button');
+    const href = container?.getAttribute('href') || '';
+    if (element.classList.contains('campus-mark')) return 'map';
+    if (element.classList.contains('hero-symbol')) return 'calendar';
+    if (container?.classList.contains('notification-trigger')) return 'bell';
+    if (href === '#home') return 'home';
+    if (href === '#schedule') return 'calendar';
+    if (href.includes('check-in')) return 'scan';
+    if (href.includes('outlook')) return 'mail';
+    if (href.includes('minerva')) return 'book';
+    if (href.includes('library')) return 'book';
+    if (href.includes('campusmap')) return 'map';
+    if (href.includes('sport')) return 'sport';
+    if (href.includes('events')) return 'events';
+    return null;
+  }
+
+  const targets = '.nav-icon, .feature-icon, .service-icon, .mobile-nav a > span:first-child, .mobile-nav button > span:first-child, .campus-mark, .hero-symbol';
+  document.querySelectorAll(targets).forEach((element) => {
+    const name = iconName(element);
+    if (!name) return;
+    element.replaceChildren(createFeatureIcon(name));
+  });
+}
+
 function sessionLocation(session) {
   const text = session.location || (session.deliveryMode === 'ONLINE' ? 'Online' : 'Location to be confirmed');
   if (!session.mapUrl) return makeText('span', '', text);
@@ -165,7 +216,10 @@ function createNotification(item, inDrawer = false) {
   const article = document.createElement('article');
   article.className = inDrawer ? 'drawer-notice' : 'notification-item';
   const [iconStyle, iconText] = notificationIcon(item.type);
-  article.append(makeText('span', `notice-icon ${iconStyle}`, iconText));
+  const noticeIcon = makeText('span', `notice-icon ${iconStyle}`, '');
+  const iconName = item.type === 'ROOM_CHANGE' ? 'map' : item.type === 'ASSIGNMENT_DEADLINE' ? 'book' : 'bell';
+  noticeIcon.append(createFeatureIcon(iconName));
+  article.append(noticeIcon);
   const copy = document.createElement('div');
   const title = document.createElement('p');
   title.append(makeText('strong', '', item.title));
@@ -287,6 +341,7 @@ function closeNotifications() {
   previouslyFocused?.focus?.();
 }
 
+renderFeatureIcons();
 setPageDates();
 loadDashboard();
 
