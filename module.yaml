@@ -11,6 +11,9 @@ dependencies:
   - $ktor.server.config.yaml
   - ch.qos.logback:logback-classic:1.5.38
   - $ktor.server.pebble
+  - $ktor.server.content.negotiation
+  - $ktor.serialization.kotlinx.json
+  - org.xerial:sqlite-jdbc:3.47.1.0
   
 test-dependencies:
   - $ktor.server.testHost

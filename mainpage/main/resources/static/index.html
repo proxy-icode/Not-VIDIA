@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07130d">
+  <meta name="description" content="A student-built University of Leeds hub for your timetable, check-in and campus links.">
+  <title>Student Hub | University of Leeds</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#home" aria-label="Student Hub home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">STUDENT<span>HUB</span><small>UNIVERSITY OF LEEDS</small></span>
+      </a>
+
+      <p class="nav-caption">YOUR SPACE</p>
+      <nav class="side-nav">
+        <a class="nav-link active" href="#home"><span class="nav-icon" aria-hidden="true">⌂</span> Home</a>
+        <a class="nav-link" href="#schedule"><span class="nav-icon" aria-hidden="true">▦</span> Timetable</a>
+        <a class="nav-link" href="/check-in"><span class="nav-icon" aria-hidden="true">✓</span> Lecture check-in</a>
+        <button class="nav-link notification-trigger" type="button"><span class="nav-icon" aria-hidden="true">♧</span> Notifications <span class="nav-badge" data-notification-count>0</span></button>
+      </nav>
+
+      <p class="nav-caption services-caption">CAMPUS SERVICES</p>
+      <nav class="side-nav">
+        <a class="nav-link" href="https://outlook.office.com/mail/" target="_blank" rel="noopener"><span class="nav-icon" aria-hidden="true">✉</span> Email <span class="external-mark" aria-hidden="true">↗</span></a>
+        <a class="nav-link" href="https://minerva.leeds.ac.uk/" target="_blank" rel="noopener"><span class="nav-icon" aria-hidden="true">▤</span> Minerva <span class="external-mark" aria-hidden="true">↗</span></a>
+        <a class="nav-link" href="https://library.leeds.ac.uk/" target="_blank" rel="noopener"><span class="nav-icon" aria-hidden="true">▣</span> Library <span class="external-mark" aria-hidden="true">↗</span></a>
+        <a class="nav-link" href="https://www.leeds.ac.uk/campusmap" target="_blank" rel="noopener"><span class="nav-icon" aria-hidden="true">⌖</span> Campus map <span class="external-mark" aria-hidden="true">↗</span></a>
+      </nav>
+
+      <div class="sidebar-foot"><span class="online-dot"></span> Student project MVP <span class="build-label">IN PROGRESS</span></div>
+    </aside>
+
+    <main id="home" class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark" aria-hidden="true">S</span><span>STUDENT HUB</span></div>
+        <div class="breadcrumbs"><span>Student Hub</span><span aria-hidden="true">/</span><strong>Home</strong></div>
+        <div class="topbar-actions">
+          <time data-current-date></time>
+          <button class="icon-button notification-trigger" type="button" aria-label="Open notifications">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 13h4"/></svg>
+            <span class="notification-dot" data-notification-dot hidden></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="welcome-row" aria-labelledby="welcome-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span><span data-current-date-long></span></p>
+            <h1 id="welcome-heading">Your campus, in one place.</h1>
+            <p class="welcome-copy">A clear view of what's next, with your everyday student links close by.</p>
+          </div>
+          <a class="button button-light" href="https://students.leeds.ac.uk/" target="_blank" rel="noopener">Student services <span aria-hidden="true">↗</span></a>
+        </section>
+
+        <div class="prototype-note" role="note"><span aria-hidden="true">i</span><p><strong>Student-built MVP</strong> This is an independent project concept, not an official University of Leeds service. <span data-data-source-note>Showing preview content.</span></p></div>
+
+        <section class="hero-card" aria-labelledby="next-session-heading">
+          <div class="hero-main">
+            <p class="hero-label"><span class="pulse-dot"></span> UP NEXT <span class="sample-tag" data-sample-tag>PREVIEW</span></p>
+            <h2 id="next-session-heading">Your next session</h2>
+            <div class="hero-details"><span data-next-time>Loading your timetable…</span><span class="detail-divider" aria-hidden="true">·</span><span data-next-location></span></div>
+            <p class="hero-lecturer" data-next-lecturer></p>
+            <div class="hero-actions">
+              <a class="button button-white" data-check-in-link href="/check-in" hidden>Open check-in <span aria-hidden="true">→</span></a>
+              <span class="checkin-note" data-checkin-note>Check-in opens for eligible in-person sessions.</span>
+            </div>
+          </div>
+          <div class="hero-side" aria-hidden="true"><span class="hero-ring ring-one"></span><span class="hero-ring ring-two"></span><span class="hero-ring ring-three"></span><span class="hero-symbol">▦</span></div>
+          <div class="hero-foot"><span>Schedule and check-in are linked for your next eligible class.</span><a href="https://students.leeds.ac.uk/attendance-absences/doc/check-into-teaching-session" target="_blank" rel="noopener">About attendance <span aria-hidden="true">↗</span></a></div>
+        </section>
+
+        <section class="feature-grid" aria-label="Your main features">
+          <a class="feature-card" href="#schedule"><span class="feature-icon green-icon" aria-hidden="true">▦</span><span class="feature-copy"><small>PLAN YOUR DAY</small><strong>Timetable</strong><span data-session-summary>See your teaching sessions</span></span><span class="card-arrow" aria-hidden="true">→</span></a>
+          <a class="feature-card" href="/check-in"><span class="feature-icon dark-icon" aria-hidden="true">✓</span><span class="feature-copy"><small>IN-PERSON CLASSES</small><strong>Lecture check-in</strong><span>Open the room QR scanner</span></span><span class="card-arrow" aria-hidden="true">→</span></a>
+          <button class="feature-card notification-trigger" type="button"><span class="feature-icon light-icon" aria-hidden="true">♧</span><span class="feature-copy"><small>STAY IN THE LOOP</small><strong>Notifications <span class="inline-count" data-notification-count>0</span></strong><span>Reminders and room updates</span></span><span class="card-arrow" aria-hidden="true">→</span></button>
+        </section>
+
+        <div class="content-grid">
+          <section class="panel timetable-panel" id="schedule" aria-labelledby="timetable-heading">
+            <div class="panel-heading">
+              <div><p class="section-label">YOUR SCHEDULE</p><h2 id="timetable-heading">Today's timetable</h2></div>
+              <div class="view-switch" role="group" aria-label="Timetable view">
+                <button class="active" type="button" data-timetable-view="day" aria-pressed="true">Day</button>
+                <button type="button" data-timetable-view="week" aria-pressed="false">Week</button>
+                <button type="button" data-timetable-view="month" aria-pressed="false">Month</button>
+              </div>
+            </div>
+            <div class="schedule-controls">
+              <button class="date-step" type="button" data-date-step="-1" aria-label="Previous date">←</button>
+              <input type="date" data-date-select aria-label="Choose a timetable date">
+              <button class="date-step" type="button" data-date-step="1" aria-label="Next date">→</button>
+              <button class="today-button" type="button" data-today>Today</button>
+              <span class="schedule-source" data-session-source>Preview schedule</span>
+            </div>
+            <div class="timeline" data-session-list aria-live="polite">
+              <article class="session-row"><time>10:00<small>11:00</small></time><span class="timeline-mark"></span><div class="session-card"><span class="session-kind">LECTURE</span><h3>Sample teaching session</h3><p>Run the Ktor app to load timetable details.</p></div></article>
+            </div>
+            <p class="schedule-footnote" data-schedule-note>Preview content is illustrative.</p>
+          </section>
+
+          <aside class="side-content">
+            <section class="panel notification-panel" aria-labelledby="notifications-heading">
+              <div class="panel-heading"><div><p class="section-label">FOR YOU</p><h2 id="notifications-heading">Notifications</h2></div><button class="text-button notification-trigger" type="button">View all <span aria-hidden="true">→</span></button></div>
+              <div class="notification-preview" data-notification-preview>
+                <p class="empty-state">Your reminders will appear here.</p>
+              </div>
+            </section>
+            <section class="campus-card" aria-labelledby="campus-heading">
+              <div class="campus-card-top"><span class="campus-kicker">MAKE CAMPUS YOURS</span><span class="campus-mark" aria-hidden="true">✳</span></div>
+              <h2 id="campus-heading">Find what you need.</h2>
+              <p>Get to campus maps, library services, sport and student events.</p>
+              <a href="#campus-services">Explore campus links <span aria-hidden="true">→</span></a>
+            </section>
+          </aside>
+        </div>
+
+        <section class="services-section" id="campus-services" aria-labelledby="services-heading">
+          <div class="services-heading"><div><p class="section-label">CONNECTED SERVICES</p><h2 id="services-heading">Quick links</h2></div><span>Useful places, one tap away</span></div>
+          <div class="services-grid">
+            <a class="service-card" href="https://outlook.office.com/mail/" target="_blank" rel="noopener"><span class="service-icon service-green" aria-hidden="true">✉</span><span><strong>Email</strong><small>Open Outlook</small></span><span class="external-mark" aria-hidden="true">↗</span></a>
+            <a class="service-card" href="https://minerva.leeds.ac.uk/" target="_blank" rel="noopener"><span class="service-icon service-black" aria-hidden="true">▤</span><span><strong>Minerva</strong><small>Modules and learning</small></span><span class="external-mark" aria-hidden="true">↗</span></a>
+            <a class="service-card" href="https://library.leeds.ac.uk/" target="_blank" rel="noopener"><span class="service-icon service-soft" aria-hidden="true">▣</span><span><strong>Library</strong><small>Books and study spaces</small></span><span class="external-mark" aria-hidden="true">↗</span></a>
+            <a class="service-card" href="https://www.leeds.ac.uk/campusmap" target="_blank" rel="noopener"><span class="service-icon service-soft" aria-hidden="true">⌖</span><span><strong>Campus map</strong><small>Find a building</small></span><span class="external-mark" aria-hidden="true">↗</span></a>
+            <a class="service-card" href="https://sport.leeds.ac.uk/" target="_blank" rel="noopener"><span class="service-icon service-soft" aria-hidden="true">◉</span><span><strong>Sport &amp; wellbeing</strong><small>Facilities and activities</small></span><span class="external-mark" aria-hidden="true">↗</span></a>
+            <a class="service-card" href="https://students.leeds.ac.uk/meet-people/doc/student-events" target="_blank" rel="noopener"><span class="service-icon service-soft" aria-hidden="true">✳</span><span><strong>Events &amp; societies</strong><small>What's on at Leeds</small></span><span class="external-mark" aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+
+        <footer class="page-footer"><span>Student Hub · independent MVP concept</span><a href="https://www.leeds.ac.uk/" target="_blank" rel="noopener">University of Leeds <span aria-hidden="true">↗</span></a></footer>
+      </div>
+
+      <nav class="mobile-nav" aria-label="Mobile navigation"><a href="#home" class="mobile-current"><span aria-hidden="true">⌂</span>Home</a><a href="#schedule"><span aria-hidden="true">▦</span>Timetable</a><button type="button" class="notification-trigger"><span aria-hidden="true">♧</span>Updates</button><a href="/check-in"><span aria-hidden="true">✓</span>Check-in</a></nav>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <section class="notification-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <header class="drawer-heading"><div><p class="section-label">YOUR UPDATES</p><h2 id="drawer-title">Notifications <span data-drawer-notification-count>All caught up</span></h2></div><button class="drawer-close" type="button" aria-label="Close notifications">×</button></header>
+      <div class="drawer-list" data-notification-drawer-list><p class="empty-state">You're all caught up.</p></div>
+    </section>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

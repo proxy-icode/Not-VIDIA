@@ -1,47 +1,120 @@
 {% extends "base.peb" %}
 
-{% block title %}Check in{% endblock %}
+{% block title %}Lecture check-in | Leeds Student Hub{% endblock %}
 
 {% block body %}
-  <h1>Check-in</h1>
+  <main class="checkin-page">
+    <a class="back-link" href="/">← Back to Student Hub</a>
+    <header class="checkin-heading">
+      <span class="section-kicker">ATTENDANCE</span>
+      <h1>Lecture check-in</h1>
+      <p>Scan the QR code displayed in your teaching room to check in to your timetabled session.</p>
+    </header>
 
-  <button type="button" id="scan-button">Scan room QR code</button>
+    {% if checkInMessage %}
+      <p class="checkin-message" role="status">{{ checkInMessage }}</p>
+    {% endif %}
 
-  <div id="reader" style="max-width: 1000px"></div>
-  <p id="scan-result"></p>
-  <form id="checkin-form" method="post" action="/checkin">
-    <input type="hidden" id="room" name="room">
-  </form>
+    <section class="checkin-card" aria-labelledby="scan-heading">
+      <div class="checkin-step"><span>1</span><div><h2 id="scan-heading">Scan your room QR code</h2><p>Allow camera access when your browser asks.</p></div></div>
+      <button type="button" id="scan-button" class="checkin-scan-button">Start camera scan <span aria-hidden="true">→</span></button>
+      <div id="reader" class="qr-reader" aria-live="polite"></div>
+      <p id="scan-result" class="scan-result" aria-live="polite"></p>
+      <form id="checkin-form" method="post" action="/checkin">
+        <input type="hidden" id="room" name="room">
+      </form>
+    </section>
 
-  <section>
-    <h2>Attendance</h2>
-    <p>No check-ins yet.</p>
-  </section>
+    <section class="checkin-history" aria-labelledby="history-heading">
+      <div><h2 id="history-heading">Recent scans on this browser</h2><p>Saved locally for your reference. These scans are not verified attendance.</p></div>
+      <p id="no-checkins">No scans saved on this device yet.</p>
+      <ul id="attendance-list" aria-live="polite"></ul>
+    </section>
 
-  {# QR scanning feature (html5-qrcode + JavaScript below) was added with the help of AI (Claude). #}
-  <script src="https://unpkg.com/html5-qrcode"></script>
+    <aside class="checkin-guidance">
+      <strong>Before you scan</strong>
+      <ul>
+        <li>Your check-in must match a session on your personal timetable.</li>
+        <li>University guidance allows QR check-in from 10 minutes before a session until 10 minutes after it ends.</li>
+        <li>This prototype scans the room code but does not yet save attendance to a University system.</li>
+      </ul>
+      <a href="https://students.leeds.ac.uk/attendance-absences/doc/check-into-teaching-session" target="_blank" rel="noopener">Read the University guidance ↗</a>
+    </aside>
+  </main>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script>
     const scanButton = document.getElementById("scan-button");
-    const scanner = new Html5Qrcode("reader");
+    const result = document.getElementById("scan-result");
 
-    scanButton.addEventListener("click", () => {
-      scanButton.disabled = true;
+    function loadRecords() {
+      try {
+        return JSON.parse(localStorage.getItem("attendance") || "[]");
+      } catch (_error) {
+        return [];
+      }
+    }
 
-      scanner.start(
-        { facingMode: "environment" },
-        { fps: 10 },
-        (decodedText) => {
-          document.getElementById("scan-result").textContent =
-            "Scanned room: " + decodedText;
-          document.getElementById("room").value = decodedText;
-          scanner.stop().then(() => {
-            document.getElementById("checkin-form").submit();
-          });
-        }
-      ).catch((error) => {
-        scanButton.disabled = false;
-        alert("Could not start the camera: " + error);
+    function showRecords() {
+      const records = loadRecords();
+      const list = document.getElementById("attendance-list");
+      list.replaceChildren();
+      document.getElementById("no-checkins").hidden = records.length > 0;
+      records.slice(0, 10).forEach((record) => {
+        const item = document.createElement("li");
+        item.textContent = `${record.room} — ${record.date}, ${record.time}`;
+        list.appendChild(item);
       });
-    });
+    }
+
+    function saveLocalScan(room) {
+      const now = new Date();
+      const records = loadRecords();
+      records.unshift({
+        room,
+        date: now.toLocaleDateString(),
+        time: now.toLocaleTimeString()
+      });
+      try {
+        localStorage.setItem("attendance", JSON.stringify(records.slice(0, 50)));
+        showRecords();
+        return true;
+      } catch (_error) {
+        return false;
+      }
+    }
+
+    showRecords();
+
+    if (typeof Html5Qrcode === "undefined") {
+      scanButton.disabled = true;
+      result.textContent = "The QR scanner could not load. Refresh the page and try again, or follow the web check-in guidance below.";
+    } else {
+      const scanner = new Html5Qrcode("reader");
+      scanButton.addEventListener("click", () => {
+        scanButton.disabled = true;
+        scanButton.textContent = "Opening camera…";
+
+        scanner.start(
+          { facingMode: "environment" },
+          { fps: 10 },
+          (decodedText) => {
+            const savedLocally = saveLocalScan(decodedText);
+            result.textContent = savedLocally
+              ? "QR scan saved on this browser. This is not an attendance confirmation."
+              : "QR code scanned, but browser storage is unavailable. This is not an attendance confirmation.";
+            document.getElementById("room").value = decodedText;
+            scanner.stop().then(() => document.getElementById("checkin-form").requestSubmit());
+          }
+        ).catch((error) => {
+          scanButton.disabled = false;
+          scanButton.textContent = "Start camera scan →";
+          result.textContent = "Camera unavailable. Check your browser permission or try again on a device with a camera.";
+          console.error("Could not start camera scan", error);
+        });
+      });
+    }
   </script>
 {% endblock %}

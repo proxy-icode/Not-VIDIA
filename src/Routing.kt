@@ -8,14 +8,18 @@ import io.ktor.server.request.*
 
 fun Application.configureRouting() {
     routing {
-        get("/") {
+        get("/check-in") {
             call.respondTemplate("home.peb", emptyMap())
         }
         post("/checkin") {
-            val params = call.receiveParameters()   
-            val room = params["room"]               
-            println("Checked in to: $room")         
-            call.respondTemplate("home.peb", emptyMap()) 
+            val room = call.receiveParameters()["room"]?.trim().orEmpty()
+            val message = if (room.isBlank()) {
+                "No QR code was received. Try scanning again."
+            } else {
+                "QR code received. It is saved only in this browser; the prototype does not verify or record University attendance."
+            }
+            call.respondTemplate("home.peb", mapOf("room" to room, "checkInMessage" to message))
         }
+        mainpageRoutes()
     }
 }
