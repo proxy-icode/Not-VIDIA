@@ -318,7 +318,11 @@ async function loadDashboard() {
     const response = await fetch(`/api/dashboard?${params}`, { headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error('Dashboard data is unavailable');
     renderDashboard(await response.json());
+    document.querySelector('[data-api-status]').textContent = 'Ktor API connected';
+    document.querySelector('.runtime-status').classList.add('connected');
   } catch (_error) {
+    document.querySelector('[data-api-status]').textContent = 'Ktor API offline';
+    document.querySelector('.runtime-status').classList.remove('connected');
     document.querySelector('[data-data-source-note]').textContent = 'Static preview: run the Ktor app to connect timetable and notification data.';
     document.querySelector('[data-session-source]').textContent = 'Static preview';
     document.querySelector('[data-schedule-note]').textContent = 'The live schedule appears when the Ktor app and timetable database are available.';

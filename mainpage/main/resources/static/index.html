@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#002147">
-  <meta name="description" content="A student-built University of Leeds hub for your timetable, check-in and campus links.">
-  <title>Student Hub | University of Leeds</title>
+  <meta name="theme-color" content="#11142b">
+  <meta name="description" content="A Ktor-powered student workspace for your timetable, check-in and campus links.">
+  <title>Campus Hub | Ktor</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Main navigation">
-      <a class="brand" href="#home" aria-label="Student Hub home">
-        <span class="brand-mark" aria-hidden="true">S</span>
-        <span class="brand-name">STUDENT<span>HUB</span><small>UNIVERSITY OF LEEDS</small></span>
+      <a class="brand" href="#home" aria-label="Campus Hub home">
+        <span class="brand-mark" aria-hidden="true">K</span>
+        <span class="brand-name">CAMPUS<span>HUB</span><small>POWERED BY KTOR</small></span>
       </a>
 
       <p class="nav-caption">YOUR SPACE</p>
@@ -37,9 +37,10 @@
 
     <main id="home" class="main-content">
       <header class="topbar">
-        <div class="mobile-brand"><span class="brand-mark" aria-hidden="true">S</span><span>STUDENT HUB</span></div>
-        <div class="breadcrumbs"><span>Student Hub</span><span aria-hidden="true">/</span><strong>Home</strong></div>
+        <div class="mobile-brand"><span class="brand-mark" aria-hidden="true">K</span><span>CAMPUS HUB</span></div>
+        <div class="breadcrumbs"><span>Campus Hub</span><span aria-hidden="true">/</span><strong>Home</strong></div>
         <div class="topbar-actions">
+          <span class="runtime-status"><span class="runtime-dot"></span><span data-api-status>Connecting to Ktor</span></span>
           <time data-current-date></time>
           <button class="icon-button notification-trigger" type="button" aria-label="Open notifications">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 13h4"/></svg>
@@ -51,14 +52,14 @@
       <div class="page-wrap">
         <section class="welcome-row" aria-labelledby="welcome-heading">
           <div>
-            <p class="eyebrow"><span class="eyebrow-line"></span><span data-current-date-long></span></p>
-            <h1 id="welcome-heading">Your campus, in one place.</h1>
-            <p class="welcome-copy">A clear view of what's next, with your everyday student links close by.</p>
+            <p class="eyebrow"><span class="eyebrow-line"></span>KTOR SERVER <span class="eyebrow-date" data-current-date-long></span></p>
+            <h1 id="welcome-heading">Your campus, <span>in one place.</span></h1>
+            <p class="welcome-copy">A connected student workspace, served by Ktor and ready for your next class.</p>
           </div>
           <a class="button button-light" href="https://students.leeds.ac.uk/" target="_blank" rel="noopener">Student services <span aria-hidden="true">↗</span></a>
         </section>
 
-        <div class="prototype-note" role="note"><span aria-hidden="true">i</span><p><strong>Student-built MVP</strong> This is an independent project concept, not an official University of Leeds service. <span data-data-source-note>Showing preview content.</span></p></div>
+        <div class="prototype-note" role="note"><span class="ktor-mark" aria-hidden="true">K</span><p><strong>Ktor application</strong><span class="prototype-copy"> This independent student project serves dashboard data through its Kotlin backend. </span><code>GET /api/dashboard</code><span data-data-source-note> Showing preview content.</span></p></div>
 
         <section class="hero-card" aria-labelledby="next-session-heading">
           <div class="hero-main">

@@ -218,6 +218,65 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .checkin-guidance { background: #f7faf7; }
 .checkin-guidance > strong { font-size: 13px; }
 .checkin-guidance ul { display: grid; gap: 8px; margin: 10px 0; padding-left: 20px; color: #526158; font-size: 12px; line-height: 1.55; }
+
+/* Ktor-inspired application shell: clear routes, visible server state, and a Kotlin-blue accent. */
+:root {
+  --green: #5d5ce2;
+  --green-dark: #25254d;
+  --green-bright: #b9b8ff;
+  --green-wash: #f0f0ff;
+  --ink: #17182b;
+  --muted: #71748a;
+  --paper: #f6f7fb;
+  --line: #e5e7f0;
+  --shadow: 0 16px 42px rgb(31 35 83 / 9%);
+}
+body { background: #f6f7fb; }
+.sidebar { background: #11142b; }
+.brand-mark { border-radius: 12px; background: linear-gradient(145deg, #7776ff, #4a48c5); box-shadow: 0 7px 20px #514fe34a; }
+.brand-name > span { color: #9f9dff; }
+.nav-link.active { background: #37366f; box-shadow: inset 3px 0 #9694ff; }
+.nav-link:hover { background: #ffffff12; }
+.nav-badge { background: #d5d4ff; color: #25254d; }
+.online-dot, .pulse-dot { background: #74dfbb; box-shadow: 0 0 0 4px #74dfbb20; }
+.topbar { background: rgb(255 255 255 / 92%); backdrop-filter: blur(14px); }
+.runtime-status { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid #f1d8b4; border-radius: 999px; background: #fffaf2; color: #96621b; font-size: 10px; font-weight: 750; letter-spacing: .1px; }
+.runtime-dot { width: 7px; height: 7px; border-radius: 50%; background: #e9a642; box-shadow: 0 0 0 3px #e9a64222; }
+.runtime-status.connected { border-color: #c7eadb; background: #f0fbf6; color: #267552; }
+.runtime-status.connected .runtime-dot { background: #36b77d; box-shadow: 0 0 0 3px #36b77d22; }
+.welcome-row h1 { max-width: 720px; font-size: clamp(32px, 3.8vw, 48px); letter-spacing: -2px; }
+.welcome-row h1 span { color: #6664dd; }
+.eyebrow { color: #5d5ce2; }
+.eyebrow-line { width: 8px; height: 8px; border-radius: 3px; background: #7472ed; transform: rotate(45deg); }
+.eyebrow-date { margin-left: 6px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+.prototype-note { border-color: #e1e2fa; border-radius: 11px; background: linear-gradient(100deg, #f0f0ff, #fafaff); color: #555a77; }
+.prototype-note > .ktor-mark { width: 28px; height: 28px; border: 0; border-radius: 8px; background: #5d5ce2; color: #fff; font-size: 13px; }
+.prototype-note strong { color: #363572; }
+.prototype-note code, .route-chip { padding: 3px 7px; border: 1px solid #dedffc; border-radius: 5px; background: #fff; color: #5553bf; font: 10px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: nowrap; }
+.hero-card { border: 1px solid #2d3061; border-radius: 14px; background: radial-gradient(ellipse at 82% 12%, #514fc0 0, transparent 31%), linear-gradient(118deg, #171a39 0%, #252958 56%, #353476 100%); box-shadow: 0 18px 44px rgb(40 42 105 / 20%); }
+.hero-card h2 { letter-spacing: -.9px; }
+.hero-foot { border-color: #ffffff20; }
+.hero-foot .route-chip { margin-left: auto; border-color: #ffffff30; background: #ffffff12; color: #c8c7ff; }
+.hero-foot .route-chip b { color: #fff; font-weight: 550; }
+.button-light { color: #4d4bc2; }
+.button-light:hover, .session-row.is-next .session-card { background: #f5f5ff; }
+.panel { border-radius: 13px; box-shadow: 0 7px 24px rgb(31 35 83 / 4%); }
+.view-switch button.active { background: #5d5ce2; }
+.session-row.is-next .session-card { border-color: #d1d0fa; }
+.session-row.is-next .timeline-mark::after { border-color: #5d5ce2; background: #9998ff; box-shadow: 0 0 0 4px #ecebff; }
+.campus-card { background: linear-gradient(140deg, #eeefff, #e5e8ff); color: #2b2c61; }
+.campus-card p { color: #5d6084; }
+.service-card:hover { border-color: #b9b8f1; }
+.service-green { background: #ededff; color: #5351cb; }
+.service-black { background: #202344; color: #c8c7ff; }
+.service-soft { background: #f0f1fa; color: #555879; }
+.mobile-brand .brand-mark { background: linear-gradient(145deg, #7776ff, #4a48c5); }
+@media (max-width: 560px) {
+  .runtime-status { gap: 6px; padding: 5px 8px; font-size: 9px; }
+  .welcome-row h1 { letter-spacing: -1.3px; }
+  .prototype-copy { display: none; }
+  .hero-foot .route-chip { display: none; }
+}
 .checkin-guidance a { color: var(--green); font-size: 12px; font-weight: 750; text-decoration: none; }
 @media (max-width: 560px) { .checkin-page { padding: 25px 0 35px; } .checkin-card, .checkin-history, .checkin-guidance { padding: 16px; } }
 
