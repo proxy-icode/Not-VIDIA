@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11142b">
-  <meta name="description" content="A Ktor-powered student workspace for your timetable, check-in and campus links.">
-  <title>Campus Hub | Ktor</title>
+  <meta name="description" content="A student workspace for your timetable, check-in and campus links.">
+  <title>Campus Hub | Student Hub</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Main navigation">
       <a class="brand" href="#home" aria-label="Campus Hub home">
-        <span class="brand-mark" aria-hidden="true">K</span>
-        <span class="brand-name">CAMPUS<span>HUB</span><small>POWERED BY KTOR</small></span>
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span class="brand-name">CAMPUS<span>HUB</span><small>STUDENT HUB</small></span>
       </a>
 
       <p class="nav-caption">YOUR SPACE</p>
@@ -37,10 +37,10 @@
 
     <main id="home" class="main-content">
       <header class="topbar">
-        <div class="mobile-brand"><span class="brand-mark" aria-hidden="true">K</span><span>CAMPUS HUB</span></div>
+        <div class="mobile-brand"><span class="brand-mark" aria-hidden="true">C</span><span>CAMPUS HUB</span></div>
         <div class="breadcrumbs"><span>Campus Hub</span><span aria-hidden="true">/</span><strong>Home</strong></div>
         <div class="topbar-actions">
-          <span class="runtime-status"><span class="runtime-dot"></span><span data-api-status>Connecting to Ktor</span></span>
+          <span class="runtime-status"><span class="runtime-dot"></span><span data-api-status>Checking connection</span></span>
           <time data-current-date></time>
           <button class="icon-button notification-trigger" type="button" aria-label="Open notifications">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 13h4"/></svg>
@@ -52,14 +52,14 @@
       <div class="page-wrap">
         <section class="welcome-row" aria-labelledby="welcome-heading">
           <div>
-            <p class="eyebrow"><span class="eyebrow-line"></span>KTOR SERVER <span class="eyebrow-date" data-current-date-long></span></p>
+            <p class="eyebrow"><span class="eyebrow-line"></span>YOUR DAY <span class="eyebrow-date" data-current-date-long></span></p>
             <h1 id="welcome-heading">Your campus, <span>in one place.</span></h1>
-            <p class="welcome-copy">A connected student workspace, served by Ktor and ready for your next class.</p>
+            <p class="welcome-copy">A connected student workspace, ready for your next class.</p>
           </div>
           <a class="button button-light" href="https://students.leeds.ac.uk/" target="_blank" rel="noopener">Student services <span aria-hidden="true">↗</span></a>
         </section>
 
-        <div class="prototype-note" role="note"><span class="ktor-mark" aria-hidden="true">K</span><p><strong>Ktor application</strong><span class="prototype-copy"> This independent student project serves dashboard data through its Kotlin backend. </span><code>GET /api/dashboard</code><span data-data-source-note> Showing preview content.</span></p></div>
+        <div class="prototype-note" role="note"><span class="prototype-mark" aria-hidden="true">i</span><p><strong>Student-built project</strong><span class="prototype-copy"> This is an independent campus hub concept. </span><code>GET /api/dashboard</code><span data-data-source-note> Showing preview content.</span></p></div>
 
         <section class="hero-card" aria-labelledby="next-session-heading">
           <div class="hero-main">
@@ -121,7 +121,7 @@
               <button class="today-button refresh-button" type="button" data-refresh aria-label="Refresh timetable and notifications">Refresh</button>
             </div>
             <div class="timeline" data-session-list aria-live="polite">
-              <article class="session-row"><time>10:00<small>11:00</small></time><span class="timeline-mark"></span><div class="session-card"><span class="session-kind">LECTURE</span><h3>Sample teaching session</h3><p>Run the Ktor app to load timetable details.</p></div></article>
+              <article class="session-row"><time>10:00<small>11:00</small></time><span class="timeline-mark"></span><div class="session-card"><span class="session-kind">LECTURE</span><h3>Sample teaching session</h3><p>Start the app to load timetable details.</p></div></article>
             </div>
             <p class="schedule-footnote" data-schedule-note>Preview content is illustrative.</p>
           </section>

@@ -318,20 +318,20 @@ async function loadDashboard() {
     const response = await fetch(`/api/dashboard?${params}`, { headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error('Dashboard data is unavailable');
     renderDashboard(await response.json());
-    document.querySelector('[data-api-status]').textContent = 'Ktor API connected';
+    document.querySelector('[data-api-status]').textContent = 'API connected';
     document.querySelector('.runtime-status').classList.add('connected');
   } catch (_error) {
-    document.querySelector('[data-api-status]').textContent = 'Ktor API offline';
+    document.querySelector('[data-api-status]').textContent = 'API offline';
     document.querySelector('.runtime-status').classList.remove('connected');
-    document.querySelector('[data-data-source-note]').textContent = 'Static preview: run the Ktor app to connect timetable and notification data.';
+    document.querySelector('[data-data-source-note]').textContent = 'Static preview: start the app to connect timetable and notification data.';
     document.querySelector('[data-session-source]').textContent = 'Static preview';
-    document.querySelector('[data-schedule-note]').textContent = 'The live schedule appears when the Ktor app and timetable database are available.';
+    document.querySelector('[data-schedule-note]').textContent = 'The live schedule appears when the app and timetable database are available.';
     document.querySelector('#next-session-heading').textContent = 'Your next session';
     document.querySelector('[data-next-time]').textContent = 'Timetable preview';
     document.querySelector('[data-next-location]').textContent = '';
     document.querySelector('[data-next-lecturer]').textContent = '';
     document.querySelector('[data-check-in-link]').hidden = true;
-    document.querySelector('[data-checkin-note]').textContent = 'Run the Ktor app to connect timetable and check-in features.';
+    document.querySelector('[data-checkin-note]').textContent = 'Start the app to connect timetable and check-in features.';
     source.textContent = 'Offline';
   } finally {
     refreshButton.disabled = false;

@@ -219,7 +219,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .checkin-guidance > strong { font-size: 13px; }
 .checkin-guidance ul { display: grid; gap: 8px; margin: 10px 0; padding-left: 20px; color: #526158; font-size: 12px; line-height: 1.55; }
 
-/* Ktor-inspired application shell: clear routes, visible server state, and a Kotlin-blue accent. */
+/* Application shell with a clear connection state and a confident blue-violet accent. */
 :root {
   --green: #5d5ce2;
   --green-dark: #25254d;
@@ -250,7 +250,7 @@ body { background: #f6f7fb; }
 .eyebrow-line { width: 8px; height: 8px; border-radius: 3px; background: #7472ed; transform: rotate(45deg); }
 .eyebrow-date { margin-left: 6px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
 .prototype-note { border-color: #e1e2fa; border-radius: 11px; background: linear-gradient(100deg, #f0f0ff, #fafaff); color: #555a77; }
-.prototype-note > .ktor-mark { width: 28px; height: 28px; border: 0; border-radius: 8px; background: #5d5ce2; color: #fff; font-size: 13px; }
+.prototype-note > .prototype-mark { width: 28px; height: 28px; border: 0; border-radius: 8px; background: #5d5ce2; color: #fff; font-size: 13px; }
 .prototype-note strong { color: #363572; }
 .prototype-note code, .route-chip { padding: 3px 7px; border: 1px solid #dedffc; border-radius: 5px; background: #fff; color: #5553bf; font: 10px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: nowrap; }
 .hero-card { border: 1px solid #2d3061; border-radius: 14px; background: radial-gradient(ellipse at 82% 12%, #514fc0 0, transparent 31%), linear-gradient(118deg, #171a39 0%, #252958 56%, #353476 100%); box-shadow: 0 18px 44px rgb(40 42 105 / 20%); }
