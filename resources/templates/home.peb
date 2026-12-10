@@ -1,11 +1,17 @@
+{# UI was made with the help of AI (Claude). #}
 {% extends "base.peb" %}
 
 {% block title %}Check in{% endblock %}
 
 {% block body %}
+  <p class="eyebrow"><span class="eyebrow-line"></span>ATTENDANCE</p>
   <h1>Check-in</h1>
 
-  <button type="button" id="scan-button">Scan room QR code</button>
+  <section class="hero-card">
+    <p class="hero-label"><span class="pulse-dot"></span> READY TO SCAN</p>
+    <h2>Scan your room QR code</h2>
+    <button type="button" id="scan-button">Scan room QR code</button>
+  </section>
 
   <div id="reader" style="max-width: 1000px"></div>
   <p id="scan-result"></p>
@@ -13,7 +19,21 @@
     <input type="hidden" id="room" name="room">
   </form>
 
-  <section>
+  <dialog id="success-popup" aria-labelledby="success-title">
+    <span class="success-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+    </span>
+    <p class="success-label">CHECK-IN SUCCESSFUL</p>
+    <h2 id="success-title">You're signed in</h2>
+    <p class="success-copy">You've been checked into room</p>
+    <p class="success-room" id="success-room"></p>
+    <p class="success-time" id="success-time"></p>
+    <form method="dialog">
+      <button type="submit" class="success-button">Done</button>
+    </form>
+  </dialog>
+
+  <section class="panel">
     <h2>Attendance</h2>
     <p id="no-checkins">No check-ins yet.</p>
     <ul id="attendance-list"></ul>
@@ -71,5 +91,16 @@
         alert("Could not start the camera: " + error);
       });
     });
+  </script>
+  <script>
+    if (location.pathname === "/checkin") {
+      const scans = JSON.parse(localStorage.getItem("attendance") || "[]");
+      const latest = scans[scans.length - 1];
+      if (latest) {
+        document.getElementById("success-room").textContent = latest.room;
+        document.getElementById("success-time").textContent = latest.date + " · " + latest.time;
+        document.getElementById("success-popup").showModal();
+      }
+    }
   </script>
 {% endblock %}
