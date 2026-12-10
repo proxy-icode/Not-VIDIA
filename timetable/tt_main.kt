@@ -1,82 +1,95 @@
 import java.time.LocalDate
 import java.time.LocalTime
 import javax.swing.SwingUtilities
-import javax.swing.UIManager
 
-fun main() {
-    val repo = tt_db("timetable.db")
 
-    // Seed initial sample lessons only when the database is empty so user edits persist
-    if (repo.isEmpty()) {
-        val uiModule = Module("COMP2811", "User Interfaces", "Dr. Jane Smith")
-        val osModule = Module("COMP2211", "Operating Systems", "Dr. Alan Turing")
+fun main() { /*main entry point of the app. sets up the SQLite db, adds sample COMP2850, COMP2870, and COMP2860
+    lessons if the table is empty, and then opens the Swing UI window.
+    */
 
-        repo.upsertLesson(
-            Lesson(
-                id = "1",
-                module = uiModule,
-                sessionTitle = "Lecture 10: Visual Hierarchy",
+    val repo = tt_repo("timetable.db")
+
+
+    if (repo.empty()) { //only inserts the default starter lessons on the very first run
+
+        val mod_2850 = module("COMP2850", "Programming", "Ping da GOAT")
+        val mod_2870 = module("COMP2870", "Math", "Kristina da GOAT")
+        val mod_2860 = module("COMP2860", "Computer Architecture", "James da GOAT ")
+
+
+        repo.save_less(
+            less(
+                id = "L001",
+                module = mod_2850,
+                title = "Lecture: Do you miss Python? ",
                 date = LocalDate.of(2026, 12, 3),
-                startTime = LocalTime.of(10, 0),
-                endTime = LocalTime.of(11, 0),
-                location = "Roger Stevens LT 20",
-                attendanceType = AttendanceType.MANDATORY,
-                deliveryMode = DeliveryMode.IN_PERSON,
-                accessibleMapUrl = "https://www.openstreetmap.org/?mlat=53.8047&mlon=-1.5549#map=19/53.8047/-1.5549",
-                accessNotes = "Step-free entrance via Level 7 plaza bridge; lift to Level 10"
+                start_time = LocalTime.of(10, 0),
+                end_time = LocalTime.of(11, 0),
+                location = "Roger Stevens LT 14",
+                att_type = att.MANDATORY,
+                deli_mode = deli.IN_PERSON,
+                accmap_url = "https://www.leeds.ac.uk/campusmap?loc=Roger+Stevens",
+                notes = "Level 7 ramp entrance via Clarendon Way"
             )
         )
 
-        repo.upsertLesson(
-            Lesson(
-                id = "2",
-                module = uiModule,
-                sessionTitle = "Coursework Drop-in Clinic",
+
+        repo.save_less(
+            less(
+                id = "L002",
+                module = mod_2850,
+                title = "Practical Lab: Ktor",
                 date = LocalDate.of(2026, 12, 3),
-                startTime = LocalTime.of(14, 0),
-                endTime = LocalTime.of(15, 0),
-                location = "Teams Link",
-                attendanceType = AttendanceType.DROP_IN,
-                deliveryMode = DeliveryMode.ONLINE
+                start_time = LocalTime.of(14, 0),
+                end_time = LocalTime.of(16, 0),
+                location = "Bragg Building 2.04",
+                att_type = att.MANDATORY,
+                deli_mode = deli.IN_PERSON,
+                accmap_url = null,
+                notes = null
             )
         )
 
-        repo.upsertLesson(
-            Lesson(
-                id = "3",
-                module = osModule,
-                sessionTitle = "xv6 Kernel Lab",
+
+        repo.save_less(
+            less(
+                id = "L003",
+                module = mod_2870,
+                title = "Maths Lunch",
                 date = LocalDate.of(2026, 12, 4),
-                startTime = LocalTime.of(11, 0),
-                endTime = LocalTime.of(13, 0),
-                location = "Bragg Lab 2.04",
-                attendanceType = AttendanceType.MANDATORY,
-                deliveryMode = DeliveryMode.IN_PERSON,
-                accessibleMapUrl = "https://www.openstreetmap.org/?mlat=53.8095&mlon=-1.5553#map=19/53.8095/-1.5553",
-                accessNotes = "Automatic sliding doors at main Woodhouse Lane entrance; lift to Floor 2"
+                start_time = LocalTime.of(11, 0),
+                end_time = LocalTime.of(12, 0),
+                location = "Microsoft Teams",
+                att_type = att.DROP_IN,
+                deli_mode = deli.ONLINE
             )
         )
 
-        repo.upsertLesson(
-            Lesson(
-                id = "4",
-                module = osModule,
-                sessionTitle = "Exam Revision Q&A",
-                date = LocalDate.of(2026, 12, 1),
-                startTime = LocalTime.of(16, 0),
-                endTime = LocalTime.of(17, 0),
-                location = "Zoom Room B",
-                attendanceType = AttendanceType.DROP_IN,
-                deliveryMode = DeliveryMode.ONLINE
+
+        repo.save_less(
+            less(
+                id = "L004",
+                module = mod_2860,
+                title = "Lecture: Crypto :(",
+                date = LocalDate.of(2026, 12, 7),
+                start_time = LocalTime.of(9, 0),
+                end_time = LocalTime.of(10, 0),
+                location = "Clothworkers South LT",
+                att_type = att.MANDATORY,
+                deli_mode = deli.IN_PERSON,
+                accmap_url = "https://www.leeds.ac.uk/campusmap?loc=Clothworkers+South",
+                notes = "Lift access at south foyer"
             )
         )
+
+
     }
 
+
+    //launches the timetable window safely on Swing's UI thread
     SwingUtilities.invokeLater {
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName())
-        } catch (_: Exception) {
-        }
         TTUI(repo, initialDate = LocalDate.of(2026, 12, 3)).isVisible = true
     }
+
+
 }

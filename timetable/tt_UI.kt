@@ -11,8 +11,7 @@ import java.awt.Graphics
 import java.awt.Graphics2D
 import java.awt.GridLayout
 import java.awt.RenderingHints
-import java.awt.event.MouseAdapter
-import java.awt.event.MouseEvent
+import java.awt.Stroke
 import java.net.URI
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -36,9 +35,9 @@ import javax.swing.SwingConstants
 import javax.swing.border.EmptyBorder
 
 class DeliveryModeIcon(
-    private val mode: DeliveryMode,
+    private val mode: deli,
     private val color: Color,
-    private val size: Int = 16
+    private val size: Int = 14
 ) : Icon {
     override fun getIconWidth(): Int = size
     override fun getIconHeight(): Int = size
@@ -48,25 +47,26 @@ class DeliveryModeIcon(
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
         g2.color = color
 
-        if (mode == DeliveryMode.ONLINE) {
+        if (mode == deli.ONLINE) {
             val bodyW = (size * 0.62).toInt()
-            val bodyH = (size * 0.54).toInt()
+            val bodyH = (size * 0.56).toInt()
+            val bodyX = x + 1
             val bodyY = y + (size - bodyH) / 2
-            g2.fillRoundRect(x + 1, bodyY, bodyW, bodyH, 3, 3)
+            g2.fillRoundRect(bodyX, bodyY, bodyW, bodyH, 3, 3)
 
-            val lensX = x + 1 + bodyW + 1
+            val lensX = bodyX + bodyW + 1
             val triX = intArrayOf(lensX, x + size - 1, x + size - 1)
-            val triY = intArrayOf(y + size / 2, y + (size * 0.25).toInt(), y + (size * 0.75).toInt())
+            val triY = intArrayOf(y + size / 2, bodyY + 1, bodyY + bodyH - 1)
             g2.fillPolygon(triX, triY, 3)
         } else {
-            val headR = (size * 0.34).toInt()
-            val headX = x + (size - headR) / 2
-            g2.fillOval(headX, y + 1, headR, headR)
+            val headR = (size * 0.28).toInt()
+            val headX = x + (size - headR * 2) / 2
+            g2.fillOval(headX, y + 1, headR * 2, headR * 2)
 
-            val bodyW = (size * 0.68).toInt()
+            val bodyW = (size * 0.72).toInt()
             val bodyH = (size * 0.44).toInt()
             val bodyX = x + (size - bodyW) / 2
-            val bodyY = y + headR + 3
+            val bodyY = y + headR * 2 + 2
             g2.fillArc(bodyX, bodyY, bodyW, bodyH * 2, 0, 180)
         }
         g2.dispose()
@@ -74,34 +74,34 @@ class DeliveryModeIcon(
 }
 
 class TTUI(
-    private val repo: tt_db,
+    private val repo: tt_repo,
     initialDate: LocalDate = LocalDate.of(2026, 12, 3)
 ) : JFrame("University Timetable") {
 
     private var selectedDate: LocalDate = initialDate
-    private val tabs = JTabbedPane()
 
+    private val tabs = JTabbedPane()
     private val dayContainer = JPanel(BorderLayout())
     private val weekContainer = JPanel(BorderLayout())
     private val monthContainer = JPanel(BorderLayout())
 
-    private val mandatoryFill = Color(219, 234, 254)
-    private val mandatoryBorder = Color(37, 99, 235)
-    private val mandatoryText = Color(30, 58, 138)
+    private val mandatoryFill = Color(235, 244, 255)
+    private val mandatoryBorder = Color(30, 102, 200)
+    private val mandatoryText = Color(18, 56, 115)
 
-    private val dropInFill = Color(243, 244, 246)
-    private val dropInBorder = Color(107, 114, 128)
-    private val dropInText = Color(55, 65, 81)
+    private val dropInFill = Color(248, 249, 250)
+    private val dropInBorder = Color(130, 140, 150)
+    private val dropInText = Color(60, 68, 76)
 
     init {
         defaultCloseOperation = EXIT_ON_CLOSE
-        size = Dimension(1100, 750)
+        setSize(980, 680)
         setLocationRelativeTo(null)
         layout = BorderLayout()
 
-        add(buildLegendHeader(), BorderLayout.NORTH)
+        add(buildHeaderWithLegend(), BorderLayout.NORTH)
 
-        tabs.font = Font("SansSerif", Font.BOLD, 14)
+        tabs.font = Font("SansSerif", Font.BOLD, 13)
         tabs.addTab("Day View", dayContainer)
         tabs.addTab("Week View", weekContainer)
         tabs.addTab("Month View", monthContainer)
@@ -110,30 +110,30 @@ class TTUI(
         refreshAllViews()
     }
 
-    private fun buildLegendHeader(): JPanel {
+    private fun buildHeaderWithLegend(): JPanel {
         val header = JPanel(BorderLayout())
         header.background = Color.WHITE
         header.border = BorderFactory.createCompoundBorder(
-            BorderFactory.createMatteBorder(0, 0, 1, 0, Color(229, 231, 235)),
-            EmptyBorder(12, 20, 12, 20)
+            BorderFactory.createMatteBorder(0, 0, 1, 0, Color(220, 224, 230)),
+            EmptyBorder(10, 16, 10, 16)
         )
 
         val titleLabel = JLabel("Student Timetable")
-        titleLabel.font = Font("SansSerif", Font.BOLD, 20)
-        titleLabel.foreground = Color(17, 24, 39)
+        titleLabel.font = Font("SansSerif", Font.BOLD, 18)
+        titleLabel.foreground = Color(30, 35, 42)
         header.add(titleLabel, BorderLayout.WEST)
 
-        val legend = JPanel(FlowLayout(FlowLayout.RIGHT, 14, 0))
+        val legend = JPanel(FlowLayout(FlowLayout.RIGHT, 14, 2))
         legend.isOpaque = false
 
-        legend.add(createLegendPill("Mandatory (Solid)", mandatoryFill, mandatoryBorder, mandatoryText, dashed = false))
-        legend.add(createLegendPill("Drop-in (Dashed)", dropInFill, dropInBorder, dropInText, dashed = true))
+        legend.add(createLegendSwatch("Mandatory", mandatoryFill, mandatoryBorder, dashed = false))
+        legend.add(createLegendSwatch("Optional Drop-In", dropInFill, dropInBorder, dashed = true))
 
-        val inPersonBadge = JLabel("In-Person", DeliveryModeIcon(DeliveryMode.IN_PERSON, Color(55, 65, 81)), SwingConstants.LEFT)
+        val inPersonBadge = JLabel("In-Person", DeliveryModeIcon(deli.IN_PERSON, Color(55, 65, 81), 14), SwingConstants.LEFT)
         inPersonBadge.font = Font("SansSerif", Font.PLAIN, 12)
         legend.add(inPersonBadge)
 
-        val onlineBadge = JLabel("Online", DeliveryModeIcon(DeliveryMode.ONLINE, Color(55, 65, 81)), SwingConstants.LEFT)
+        val onlineBadge = JLabel("Online", DeliveryModeIcon(deli.ONLINE, Color(55, 65, 81), 14), SwingConstants.LEFT)
         onlineBadge.font = Font("SansSerif", Font.PLAIN, 12)
         legend.add(onlineBadge)
 
@@ -141,17 +141,13 @@ class TTUI(
         return header
     }
 
-    private fun createLegendPill(
-        text: String,
-        fill: Color,
-        borderCol: Color,
-        fg: Color,
-        dashed: Boolean
-    ): JLabel {
-        val label = object : JLabel(text) {
+    private fun createLegendSwatch(text: String, fill: Color, borderCol: Color, dashed: Boolean): JPanel {
+        val panel = object : JPanel(FlowLayout(FlowLayout.LEFT, 6, 2)) {
             override fun paintComponent(g: Graphics) {
                 super.paintComponent(g)
                 val g2 = g.create() as Graphics2D
+                g2.color = fill
+                g2.fillRect(0, 0, width - 1, height - 1)
                 g2.color = borderCol
                 if (dashed) {
                     val dash = floatArrayOf(4f, 3f)
@@ -163,26 +159,24 @@ class TTUI(
                 g2.dispose()
             }
         }
-        label.font = Font("SansSerif", Font.BOLD, 12)
-        label.foreground = fg
-        label.isOpaque = true
-        label.background = fill
-        label.border = EmptyBorder(4, 10, 4, 10)
-        return label
+        panel.isOpaque = false
+        val label = JLabel(text)
+        label.font = Font("SansSerif", Font.PLAIN, 12)
+        panel.add(label)
+        return panel
     }
 
-    private fun refreshAllViews() {
-        refreshDayView()
-        refreshWeekView()
-        refreshMonthView()
-    }
-
-    private fun buildNavBar(labelText: String, onPrev: () -> Unit, onToday: () -> Unit, onNext: () -> Unit): JPanel {
+    private fun buildNavBar(
+        titleText: String,
+        onPrev: () -> Unit,
+        onToday: () -> Unit,
+        onNext: () -> Unit
+    ): JPanel {
         val bar = JPanel(BorderLayout())
-        bar.background = Color(249, 250, 251)
-        bar.border = EmptyBorder(12, 20, 12, 20)
+        bar.background = Color(247, 248, 250)
+        bar.border = EmptyBorder(8, 14, 8, 14)
 
-        val navButtons = JPanel(FlowLayout(FlowLayout.LEFT, 8, 0))
+        val navButtons = JPanel(FlowLayout(FlowLayout.LEFT, 6, 0))
         navButtons.isOpaque = false
 
         val prevBtn = JButton("< Prev")
@@ -197,42 +191,56 @@ class TTUI(
         navButtons.add(todayBtn)
         navButtons.add(nextBtn)
 
-        val dateTitle = JLabel(labelText)
-        dateTitle.font = Font("SansSerif", Font.BOLD, 16)
-        dateTitle.foreground = Color(31, 41, 55)
-        dateTitle.horizontalAlignment = SwingConstants.RIGHT
+        val dateTitle = JLabel(titleText, SwingConstants.CENTER)
+        dateTitle.font = Font("SansSerif", Font.BOLD, 15)
 
         bar.add(navButtons, BorderLayout.WEST)
-        bar.add(dateTitle, BorderLayout.EAST)
+        bar.add(dateTitle, BorderLayout.CENTER)
         return bar
+    }
+
+    private fun refreshAllViews() {
+        refreshDayView()
+        refreshWeekView()
+        refreshMonthView()
     }
 
     private fun refreshDayView() {
         dayContainer.removeAll()
+
         val formatter = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy")
         val nav = buildNavBar(
-            labelText = selectedDate.format(formatter),
-            onPrev = { selectedDate = selectedDate.minusDays(1); refreshAllViews() },
-            onToday = { selectedDate = LocalDate.of(2026, 12, 3); refreshAllViews() },
-            onNext = { selectedDate = selectedDate.plusDays(1); refreshAllViews() }
+            titleText = selectedDate.format(formatter),
+            onPrev = {
+                selectedDate = selectedDate.minusDays(1)
+                refreshAllViews()
+            },
+            onToday = {
+                selectedDate = LocalDate.of(2026, 12, 3)
+                refreshAllViews()
+            },
+            onNext = {
+                selectedDate = selectedDate.plusDays(1)
+                refreshAllViews()
+            }
         )
         dayContainer.add(nav, BorderLayout.NORTH)
 
         val listPanel = JPanel()
         listPanel.layout = BoxLayout(listPanel, BoxLayout.Y_AXIS)
         listPanel.background = Color.WHITE
-        listPanel.border = EmptyBorder(16, 24, 24, 24)
+        listPanel.border = EmptyBorder(12, 16, 12, 16)
 
-        val lessons = repo.getLessonsForDay(selectedDate)
-        if (lessons.isEmpty()) {
-            val empty = JLabel("No lessons scheduled for this day.")
+        val day_items = repo.day_less(selectedDate)
+        if (day_items.isEmpty()) {
+            val empty = JLabel("No scheduled lessons or drop-ins for this day.")
             empty.font = Font("SansSerif", Font.ITALIC, 14)
-            empty.foreground = Color(107, 114, 128)
+            empty.foreground = Color.GRAY
             listPanel.add(empty)
         } else {
-            for (lesson in lessons) {
-                listPanel.add(createLessonCard(lesson, compact = false))
-                listPanel.add(Box.createVerticalStrut(12))
+            for (item in day_items) {
+                listPanel.add(createLessCard(item, compact = false))
+                listPanel.add(Box.createVerticalStrut(10))
             }
         }
 
@@ -243,26 +251,39 @@ class TTUI(
 
     private fun refreshWeekView() {
         weekContainer.removeAll()
+
         val monday = selectedDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         val sunday = selectedDate.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
         val shortFmt = DateTimeFormatter.ofPattern("d MMM")
 
         val nav = buildNavBar(
-            labelText = "Week of ${monday.format(shortFmt)} – ${sunday.format(shortFmt)} ${sunday.year}",
-            onPrev = { selectedDate = selectedDate.minusWeeks(1); refreshAllViews() },
-            onToday = { selectedDate = LocalDate.of(2026, 12, 3); refreshAllViews() },
-            onNext = { selectedDate = selectedDate.plusWeeks(1); refreshAllViews() }
+            titleText = "Week of ${monday.format(shortFmt)} – ${sunday.format(shortFmt)} ${sunday.year}",
+            onPrev = {
+                selectedDate = selectedDate.minusWeeks(1)
+                refreshAllViews()
+            },
+            onToday = {
+                selectedDate = LocalDate.of(2026, 12, 3)
+                refreshAllViews()
+            },
+            onNext = {
+                selectedDate = selectedDate.plusWeeks(1)
+                refreshAllViews()
+            }
         )
         weekContainer.add(nav, BorderLayout.NORTH)
 
-        val weekLessons = repo.getLessonsForWeek(selectedDate)
-        val grid = JPanel(GridLayout(1, 5, 10, 0))
-        grid.background = Color(243, 244, 246)
-        grid.border = EmptyBorder(12, 12, 12, 12)
+        val week_items = repo.week_less(selectedDate)
+        val grid = JPanel(GridLayout(1, 5, 8, 0))
+        grid.background = Color(240, 242, 245)
+        grid.border = EmptyBorder(10, 10, 10, 10)
 
         val weekdays = listOf(
-            DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY,
-            DayOfWeek.THURSDAY, DayOfWeek.FRIDAY
+            DayOfWeek.MONDAY,
+            DayOfWeek.TUESDAY,
+            DayOfWeek.WEDNESDAY,
+            DayOfWeek.THURSDAY,
+            DayOfWeek.FRIDAY
         )
 
         for ((index, dayOfWeek) in weekdays.withIndex()) {
@@ -270,7 +291,7 @@ class TTUI(
             val colPanel = JPanel(BorderLayout())
             colPanel.background = Color.WHITE
             colPanel.border = BorderFactory.createLineBorder(
-                if (colDate == selectedDate) mandatoryBorder else Color(229, 231, 235),
+                if (colDate == selectedDate) mandatoryBorder else Color(215, 220, 228),
                 if (colDate == selectedDate) 2 else 1
             )
 
@@ -279,7 +300,9 @@ class TTUI(
                 SwingConstants.CENTER
             )
             dayHeader.font = Font("SansSerif", Font.BOLD, 13)
-            dayHeader.border = EmptyBorder(8, 4, 8, 4)
+            dayHeader.isOpaque = true
+            dayHeader.background = if (colDate == selectedDate) mandatoryFill else Color(245, 247, 250)
+            dayHeader.border = EmptyBorder(6, 4, 6, 4)
             colPanel.add(dayHeader, BorderLayout.NORTH)
 
             val cardsStack = JPanel()
@@ -287,10 +310,10 @@ class TTUI(
             cardsStack.background = Color.WHITE
             cardsStack.border = EmptyBorder(6, 6, 6, 6)
 
-            val dayItems = weekLessons[dayOfWeek].orEmpty()
-            for (lesson in dayItems) {
-                cardsStack.add(createLessonCard(lesson, compact = true))
-                cardsStack.add(Box.createVerticalStrut(8))
+            val dayItems = week_items[dayOfWeek].orEmpty()
+            for (item in dayItems) {
+                cardsStack.add(createLessCard(item, compact = true))
+                cardsStack.add(Box.createVerticalStrut(6))
             }
 
             colPanel.add(JScrollPane(cardsStack), BorderLayout.CENTER)
@@ -304,83 +327,90 @@ class TTUI(
 
     private fun refreshMonthView() {
         monthContainer.removeAll()
+
         val yearMonth = YearMonth.from(selectedDate)
         val monthTitle = "${yearMonth.month.getDisplayName(TextStyle.FULL, Locale.UK)} ${yearMonth.year}"
 
         val nav = buildNavBar(
-            labelText = monthTitle,
-            onPrev = { selectedDate = selectedDate.minusMonths(1); refreshAllViews() },
-            onToday = { selectedDate = LocalDate.of(2026, 12, 3); refreshAllViews() },
-            onNext = { selectedDate = selectedDate.plusMonths(1); refreshAllViews() }
+            titleText = monthTitle,
+            onPrev = {
+                selectedDate = selectedDate.minusMonths(1)
+                refreshAllViews()
+            },
+            onToday = {
+                selectedDate = LocalDate.of(2026, 12, 3)
+                refreshAllViews()
+            },
+            onNext = {
+                selectedDate = selectedDate.plusMonths(1)
+                refreshAllViews()
+            }
         )
         monthContainer.add(nav, BorderLayout.NORTH)
 
-        val monthLessons = repo.getLessonsForMonth(yearMonth.year, yearMonth.monthValue)
-        val calendarWrapper = JPanel(BorderLayout())
-        calendarWrapper.background = Color.WHITE
-        calendarWrapper.border = EmptyBorder(10, 16, 16, 16)
+        val month_items = repo.month_less(yearMonth.year, yearMonth.monthValue)
 
-        val dayNamesRow = JPanel(GridLayout(1, 7, 6, 0))
-        dayNamesRow.isOpaque = false
+        val calendarWrapper = JPanel(BorderLayout())
+        calendarWrapper.border = EmptyBorder(8, 12, 12, 12)
+        calendarWrapper.background = Color.WHITE
+
+        val dayNamesRow = JPanel(GridLayout(1, 7, 4, 0))
+        dayNamesRow.background = Color.WHITE
         for (dow in DayOfWeek.values()) {
             val lbl = JLabel(dow.getDisplayName(TextStyle.SHORT, Locale.UK), SwingConstants.CENTER)
             lbl.font = Font("SansSerif", Font.BOLD, 12)
-            lbl.foreground = Color(107, 114, 128)
+            lbl.border = EmptyBorder(4, 0, 6, 0)
             dayNamesRow.add(lbl)
         }
         calendarWrapper.add(dayNamesRow, BorderLayout.NORTH)
 
-        val daysGrid = JPanel(GridLayout(0, 7, 6, 6))
-        daysGrid.background = Color.WHITE
-        daysGrid.border = EmptyBorder(8, 0, 0, 0)
+        val daysGrid = JPanel(GridLayout(0, 7, 4, 4))
+        daysGrid.background = Color(230, 233, 238)
 
         val firstOfMonth = yearMonth.atDay(1)
         val leadingBlanks = firstOfMonth.dayOfWeek.value - 1
         for (i in 0 until leadingBlanks) {
             val blank = JPanel()
-            blank.background = Color(249, 250, 251)
+            blank.background = Color(248, 249, 251)
             daysGrid.add(blank)
         }
 
         for (dayNum in 1..yearMonth.lengthOfMonth()) {
             val currentDate = yearMonth.atDay(dayNum)
-            val lessonsOnDate = monthLessons[currentDate].orEmpty()
+            val date_items = month_items[currentDate].orEmpty()
 
             val cell = JPanel(BorderLayout())
-            cell.background = if (currentDate == selectedDate) Color(239, 246, 255) else Color.WHITE
-            cell.border = BorderFactory.createLineBorder(
-                if (currentDate == selectedDate) mandatoryBorder else Color(229, 231, 235),
-                if (currentDate == selectedDate) 2 else 1
+            cell.background = if (currentDate == selectedDate) mandatoryFill else Color.WHITE
+            cell.border = BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(
+                    if (currentDate == selectedDate) mandatoryBorder else Color(215, 220, 228),
+                    1
+                ),
+                EmptyBorder(4, 6, 4, 6)
             )
             cell.cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
 
-            val numLabel = JLabel(" $dayNum")
+            val numLabel = JLabel(dayNum.toString())
             numLabel.font = Font("SansSerif", Font.BOLD, 12)
             cell.add(numLabel, BorderLayout.NORTH)
 
-            val dotsPanel = JPanel(FlowLayout(FlowLayout.LEFT, 4, 2))
+            val dotsPanel = JPanel()
+            dotsPanel.layout = BoxLayout(dotsPanel, BoxLayout.Y_AXIS)
             dotsPanel.isOpaque = false
-            for (lesson in lessonsOnDate) {
-                val badge = JLabel(lesson.module.code)
-                badge.font = Font("SansSerif", Font.BOLD, 10)
-                badge.isOpaque = true
-                if (lesson.attendanceType == AttendanceType.MANDATORY) {
-                    badge.background = mandatoryFill
-                    badge.foreground = mandatoryText
-                } else {
-                    badge.background = dropInFill
-                    badge.foreground = dropInText
-                }
-                badge.border = EmptyBorder(2, 4, 2, 4)
+
+            for (item in date_items.take(3)) {
+                val badge = JLabel("${item.start_time} ${item.module.code}")
+                badge.font = Font("SansSerif", Font.PLAIN, 10)
+                badge.foreground = if (item.att_type == att.MANDATORY) mandatoryText else dropInText
                 dotsPanel.add(badge)
             }
             cell.add(dotsPanel, BorderLayout.CENTER)
 
-            cell.addMouseListener(object : MouseAdapter() {
-                override fun mouseClicked(e: MouseEvent?) {
+            cell.addMouseListener(object : java.awt.event.MouseAdapter() {
+                override fun mouseClicked(e: java.awt.event.MouseEvent?) {
                     selectedDate = currentDate
-                    refreshAllViews()
                     tabs.selectedIndex = 0
+                    refreshAllViews()
                 }
             })
 
@@ -393,153 +423,156 @@ class TTUI(
         monthContainer.repaint()
     }
 
-    private fun createLessonCard(lesson: Lesson, compact: Boolean): JPanel {
-        val isMandatory = lesson.attendanceType == AttendanceType.MANDATORY
+    private fun createLessCard(item: less, compact: Boolean): JPanel {
+        val isMandatory = item.att_type == att.MANDATORY
         val bg = if (isMandatory) mandatoryFill else dropInFill
         val borderCol = if (isMandatory) mandatoryBorder else dropInBorder
         val fg = if (isMandatory) mandatoryText else dropInText
 
-        val card = object : JPanel(BorderLayout(8, 6)) {
+        val card = object : JPanel(BorderLayout(4, 4)) {
             override fun paintComponent(g: Graphics) {
                 super.paintComponent(g)
                 val g2 = g.create() as Graphics2D
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+                g2.color = bg
+                g2.fillRoundRect(0, 0, width - 1, height - 1, 8, 8)
+
                 g2.color = borderCol
-                if (isMandatory) {
-                    g2.stroke = BasicStroke(2f)
-                    g2.drawRoundRect(1, 1, width - 3, height - 3, 10, 10)
+                val stroke: Stroke = if (isMandatory) {
+                    BasicStroke(2f)
                 } else {
-                    val dash = floatArrayOf(6f, 4f)
-                    g2.stroke = BasicStroke(1.5f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, dash, 0f)
-                    g2.drawRoundRect(1, 1, width - 3, height - 3, 10, 10)
+                    BasicStroke(
+                        1.6f,
+                        BasicStroke.CAP_BUTT,
+                        BasicStroke.JOIN_MITER,
+                        10f,
+                        floatArrayOf(6f, 4f),
+                        0f
+                    )
                 }
+                g2.stroke = stroke
+                g2.drawRoundRect(1, 1, width - 3, height - 3, 8, 8)
                 g2.dispose()
             }
         }
-        card.background = bg
-        card.border = EmptyBorder(10, 12, 10, 12)
-        card.maximumSize = Dimension(Int.MAX_VALUE, if (compact) 140 else 125)
+        card.isOpaque = false
+        card.border = EmptyBorder(if (compact) 6 else 10, if (compact) 8 else 12, if (compact) 6 else 10, if (compact) 8 else 12)
+        card.maximumSize = Dimension(Int.MAX_VALUE, if (compact) 115 else 145)
 
         val topRow = JPanel(BorderLayout())
         topRow.isOpaque = false
 
-        val timeAndCode = JLabel("${lesson.startTime}–${lesson.endTime}  •  ${lesson.module.code}")
+        val timeAndCode = JLabel("${item.start_time}–${item.end_time}  •  ${item.module.code}")
         timeAndCode.font = Font("SansSerif", Font.BOLD, if (compact) 11 else 13)
         timeAndCode.foreground = fg
-        topRow.add(timeAndCode, BorderLayout.WEST)
 
-        val modeText = if (lesson.deliveryMode == DeliveryMode.ONLINE) "Online" else "In-Person"
+        val modeText = if (item.deli_mode == deli.ONLINE) "Online" else "In-Person"
         val modeLabel = JLabel(
             if (compact) "" else modeText,
-            DeliveryModeIcon(lesson.deliveryMode, fg, size = if (compact) 14 else 16),
+            DeliveryModeIcon(item.deli_mode, fg, if (compact) 12 else 14),
             SwingConstants.RIGHT
         )
-        modeLabel.font = Font("SansSerif", Font.BOLD, 12)
+        modeLabel.font = Font("SansSerif", Font.BOLD, 11)
         modeLabel.foreground = fg
-        modeLabel.toolTipText = modeText
+
+        topRow.add(timeAndCode, BorderLayout.WEST)
         topRow.add(modeLabel, BorderLayout.EAST)
+        card.add(topRow, BorderLayout.NORTH)
 
         val titleLabel = JLabel(
-            if (compact) lesson.sessionTitle else "${lesson.module.name}: ${lesson.sessionTitle}"
+            if (compact) item.title else "${item.module.name}: ${item.title}"
         )
-        titleLabel.font = Font("SansSerif", Font.BOLD, if (compact) 12 else 15)
-        titleLabel.foreground = Color(17, 24, 39)
+        titleLabel.font = Font("SansSerif", Font.PLAIN, if (compact) 11 else 14)
+        titleLabel.foreground = Color(25, 30, 38)
+        card.add(titleLabel, BorderLayout.CENTER)
 
-        val bottomPanel = JPanel(BorderLayout(6, 4))
+        val bottomPanel = JPanel(BorderLayout())
         bottomPanel.isOpaque = false
 
         val metaText = if (compact) {
-            lesson.location
+            item.location
         } else {
-            "${lesson.location}  •  ${lesson.module.lecturer}  •  ${if (isMandatory) "Mandatory" else "Drop-in"}"
+            val statusTag = if (isMandatory) "[Mandatory]" else "[Optional Drop-In]"
+            "$statusTag  Location: ${item.location}  |  Lecturer: ${item.module.lecturer}"
         }
         val metaLabel = JLabel(metaText)
-        metaLabel.font = Font("SansSerif", Font.PLAIN, if (compact) 11 else 12)
+        metaLabel.font = Font("SansSerif", Font.PLAIN, if (compact) 10 else 12)
         metaLabel.foreground = Color(75, 85, 99)
         bottomPanel.add(metaLabel, BorderLayout.NORTH)
 
-        if (lesson.deliveryMode == DeliveryMode.IN_PERSON) {
-            val accessRow = JPanel(FlowLayout(FlowLayout.LEFT, 6, 0))
+        if (!compact && item.deli_mode == deli.IN_PERSON) {
+            val accessRow = JPanel(FlowLayout(FlowLayout.LEFT, 6, 2))
             accessRow.isOpaque = false
 
-            val hasUrl = !lesson.accessibleMapUrl.isNullOrBlank()
+            val hasUrl = !item.accmap_url.isNullOrBlank()
             val mapBtn = JButton(if (hasUrl) "Accessible Entry Map" else "Add Entry Map")
-            mapBtn.font = Font("SansSerif", Font.BOLD, if (compact) 10 else 11)
-            mapBtn.cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
-            mapBtn.toolTipText = lesson.accessibleMapUrl ?: "Click to set a map URL for the accessible entrance"
+            mapBtn.font = Font("SansSerif", Font.PLAIN, 11)
+            mapBtn.margin = java.awt.Insets(2, 8, 2, 8)
             mapBtn.addActionListener {
                 if (hasUrl) {
-                    openMapUrl(lesson.accessibleMapUrl!!)
+                    openUrlInBrowser(item.accmap_url!!)
                 } else {
-                    promptForAccessibleMap(lesson)
+                    promptForAccMap(item)
                 }
             }
             accessRow.add(mapBtn)
 
-            val editMapBtn = JButton("Edit URL")
-            editMapBtn.font = Font("SansSerif", Font.PLAIN, if (compact) 10 else 11)
-            editMapBtn.cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
-            editMapBtn.addActionListener {
-                promptForAccessibleMap(lesson)
+            if (hasUrl) {
+                val editMapBtn = JButton("Edit URL")
+                editMapBtn.font = Font("SansSerif", Font.PLAIN, 11)
+                editMapBtn.margin = java.awt.Insets(2, 6, 2, 6)
+                editMapBtn.addActionListener { promptForAccMap(item) }
+                accessRow.add(editMapBtn)
             }
-            accessRow.add(editMapBtn)
 
-            if (!compact && !lesson.accessNotes.isNullOrBlank()) {
-                val notesLbl = JLabel("Access: ${lesson.accessNotes}")
+            if (!item.notes.isNullOrBlank()) {
+                val notesLbl = JLabel("Access: ${item.notes}")
                 notesLbl.font = Font("SansSerif", Font.ITALIC, 11)
-                notesLbl.foreground = Color(30, 64, 175)
+                notesLbl.foreground = Color(22, 101, 52)
                 accessRow.add(notesLbl)
             }
 
             bottomPanel.add(accessRow, BorderLayout.SOUTH)
         }
 
-        card.add(topRow, BorderLayout.NORTH)
-        card.add(titleLabel, BorderLayout.CENTER)
         card.add(bottomPanel, BorderLayout.SOUTH)
         return card
     }
 
-    private fun openMapUrl(rawUrl: String) {
+    private fun openUrlInBrowser(rawUrl: String) {
+        val normalized = if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) {
+            rawUrl
+        } else {
+            "https://$rawUrl"
+        }
         try {
-            val normalized = if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) {
-                rawUrl
-            } else {
-                "https://$rawUrl"
-            }
-            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+            if (Desktop.isDesktopSupported()) {
                 Desktop.getDesktop().browse(URI(normalized))
-            } else {
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Accessible Entry Map URL:\n$normalized",
-                    "Map Link",
-                    JOptionPane.INFORMATION_MESSAGE
-                )
             }
         } catch (ex: Exception) {
             JOptionPane.showMessageDialog(
                 this,
-                "Could not open URL: ${ex.message}",
-                "Invalid Map URL",
+                "Could not open URL:\n$normalized\n(${ex.message})",
+                "Link Error",
                 JOptionPane.ERROR_MESSAGE
             )
         }
     }
 
-    private fun promptForAccessibleMap(lesson: Lesson) {
+    private fun promptForAccMap(item: less) {
         val urlInput = JOptionPane.showInputDialog(
             this,
-            "Enter Google Maps / OpenStreetMap / AccessAble URL for ${lesson.location} accessible entrance:",
-            lesson.accessibleMapUrl ?: ""
+            "Enter accessible building entry map URL for ${item.location}:",
+            item.accmap_url ?: "https://www.leeds.ac.uk/campusmap"
         ) ?: return
 
         val notesInput = JOptionPane.showInputDialog(
             this,
-            "Optional step-free access note (e.g., 'Level entrance on west side, lift to Level 2'):",
-            lesson.accessNotes ?: ""
-        ) ?: lesson.accessNotes
+            "Optional step-free entrance notes (e.g., ramp or lift location):",
+            item.notes ?: ""
+        )
 
-        repo.updateAccessibleMap(lesson.id, urlInput.trim(), notesInput?.trim())
+        repo.map_update(item.id, urlInput.trim(), notesInput?.trim())
         refreshAllViews()
     }
 }

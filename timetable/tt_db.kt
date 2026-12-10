@@ -1,254 +1,263 @@
-import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.ResultSet
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.YearMonth
 import java.time.temporal.TemporalAdjusters
 
-class tt_db(dbPath: String = "timetable.db") {
-
-    private val connectionUrl = "jdbc:sqlite:$dbPath"
+class tt_repo(db_path: String = "timetable.db") //declaring main class for db handling here
+{
+    private val url = "jdbc:sqlite:$db_path"
 
     init {
-        createTablesIfNotExist()
-        migrateSchemaIfNeeded()
-    }
 
-    private fun getConnection(): Connection {
-        val conn = DriverManager.getConnection(connectionUrl)
-        // SQLite disables foreign key constraints per connection unless explicitly enabled
-        conn.createStatement().use { stmt ->
-            stmt.execute("PRAGMA foreign_keys = ON;")
-        }
-        return conn
-    }
 
-    private fun createTablesIfNotExist() {
-        val createModulesSql = """
-            CREATE TABLE IF NOT EXISTS modules (
-                code TEXT PRIMARY KEY,
-                name TEXT NOT NULL,
-                lecturer TEXT NOT NULL
-            );
-        """.trimIndent()
+        DriverManager.getConnection(url).use { conn ->
+            val stmt = conn.createStatement() //built in function used to run SQL commands.
 
-        val createLessonsSql = """
-            CREATE TABLE IF NOT EXISTS lessons (
-                id TEXT PRIMARY KEY,
-                module_code TEXT NOT NULL,
-                session_title TEXT NOT NULL,
-                lesson_date TEXT NOT NULL,
-                start_time TEXT NOT NULL,
-                end_time TEXT NOT NULL,
-                location TEXT NOT NULL,
-                attendance_type TEXT NOT NULL,
-                delivery_mode TEXT NOT NULL,
-                accessible_map_url TEXT,
-                access_notes TEXT,
-                FOREIGN KEY (module_code) REFERENCES modules(code) ON DELETE CASCADE
-            );
-        """.trimIndent()
 
-        getConnection().use { conn ->
-            conn.createStatement().use { stmt ->
-                stmt.execute(createModulesSql)
-                stmt.execute(createLessonsSql)
-            }
-        }
-    }
+            stmt.execute(
 
-    private fun migrateSchemaIfNeeded() {
-        getConnection().use { conn ->
-            val existingColumns = mutableSetOf<String>()
-            conn.createStatement().use { stmt ->
-                stmt.executeQuery("PRAGMA table_info(lessons);").use { rs ->
-                    while (rs.next()) {
-                        existingColumns.add(rs.getString("name"))
-                    }
-                }
-            }
-
-            conn.createStatement().use { stmt ->
-                if ("accessible_map_url" !in existingColumns) {
-                    stmt.execute("ALTER TABLE lessons ADD COLUMN accessible_map_url TEXT;")
-                }
-                if ("access_notes" !in existingColumns) {
-                    stmt.execute("ALTER TABLE lessons ADD COLUMN access_notes TEXT;")
-                }
-            }
-        }
-    }
-
-    fun isEmpty(): Boolean {
-        getConnection().use { conn ->
-            conn.createStatement().use { stmt ->
-                stmt.executeQuery("SELECT COUNT(*) FROM lessons;").use { rs ->
-                    return if (rs.next()) rs.getInt(1) == 0 else true
-                }
-            }
-        }
-    }
-
-    fun upsertModule(module: Module) {
-        val sql = """
-            INSERT INTO modules (code, name, lecturer)
-            VALUES (?, ?, ?)
-            ON CONFLICT(code) DO UPDATE SET
-                name = excluded.name,
-                lecturer = excluded.lecturer;
-        """.trimIndent()
-
-        getConnection().use { conn ->
-            conn.prepareStatement(sql).use { pstmt ->
-                pstmt.setString(1, module.code)
-                pstmt.setString(2, module.name)
-                pstmt.setString(3, module.lecturer)
-                pstmt.executeUpdate()
-            }
-        }
-    }
-
-    fun upsertLesson(lesson: Lesson) {
-        upsertModule(lesson.module)
-
-        val sql = """
-            INSERT INTO lessons (
-                id, module_code, session_title, lesson_date, start_time, end_time,
-                location, attendance_type, delivery_mode, accessible_map_url, access_notes
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(id) DO UPDATE SET
-                module_code = excluded.module_code,
-                session_title = excluded.session_title,
-                lesson_date = excluded.lesson_date,
-                start_time = excluded.start_time,
-                end_time = excluded.end_time,
-                location = excluded.location,
-                attendance_type = excluded.attendance_type,
-                delivery_mode = excluded.delivery_mode,
-                accessible_map_url = excluded.accessible_map_url,
-                access_notes = excluded.access_notes;
-        """.trimIndent()
-
-        getConnection().use { conn ->
-            conn.prepareStatement(sql).use { pstmt ->
-                pstmt.setString(1, lesson.id)
-                pstmt.setString(2, lesson.module.code)
-                pstmt.setString(3, lesson.sessionTitle)
-                pstmt.setString(4, lesson.date.toString())
-                pstmt.setString(5, lesson.startTime.toString())
-                pstmt.setString(6, lesson.endTime.toString())
-                pstmt.setString(7, lesson.location)
-                pstmt.setString(8, lesson.attendanceType.name)
-                pstmt.setString(9, lesson.deliveryMode.name)
-                pstmt.setString(10, lesson.accessibleMapUrl)
-                pstmt.setString(11, lesson.accessNotes)
-                pstmt.executeUpdate()
-            }
-        }
-    }
-
-    fun updateAccessibleMap(lessonId: String, mapUrl: String?, accessNotes: String?) {
-        val sql = """
-            UPDATE lessons
-            SET accessible_map_url = ?, access_notes = ?
-            WHERE id = ?
-        """.trimIndent()
-
-        getConnection().use { conn ->
-            conn.prepareStatement(sql).use { pstmt ->
-                pstmt.setString(1, mapUrl?.takeIf { it.isNotBlank() })
-                pstmt.setString(2, accessNotes?.takeIf { it.isNotBlank() })
-                pstmt.setString(3, lessonId)
-                pstmt.executeUpdate()
-            }
-        }
-    }
-
-    fun getLessonsForDay(date: LocalDate): List<Lesson> {
-        val sql = """
-            SELECT l.*, m.name AS module_name, m.lecturer AS module_lecturer
-            FROM lessons l
-            INNER JOIN modules m ON l.module_code = m.code
-            WHERE l.lesson_date = ?
-            ORDER BY l.start_time ASC
-        """.trimIndent()
-
-        return getConnection().use { conn ->
-            conn.prepareStatement(sql).use { pstmt ->
-                pstmt.setString(1, date.toString())
-                pstmt.executeQuery().use { rs -> mapResultSet(rs) }
-            }
-        }
-    }
-
-    fun getLessonsForWeek(referenceDate: LocalDate): Map<DayOfWeek, List<Lesson>> {
-        val monday = referenceDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-        val sunday = referenceDate.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
-
-        val sql = """
-            SELECT l.*, m.name AS module_name, m.lecturer AS module_lecturer
-            FROM lessons l
-            INNER JOIN modules m ON l.module_code = m.code
-            WHERE l.lesson_date BETWEEN ? AND ?
-            ORDER BY l.lesson_date ASC, l.start_time ASC
-        """.trimIndent()
-
-        val weeklyLessons = getConnection().use { conn ->
-            conn.prepareStatement(sql).use { pstmt ->
-                pstmt.setString(1, monday.toString())
-                pstmt.setString(2, sunday.toString())
-                pstmt.executeQuery().use { rs -> mapResultSet(rs) }
-            }
-        }
-
-        return weeklyLessons.groupBy { it.date.dayOfWeek }
-    }
-
-    fun getLessonsForMonth(year: Int, month: Int): Map<LocalDate, List<Lesson>> {
-        val monthPrefix = "%04d-%02d".format(year, month)
-        val sql = """
-            SELECT l.*, m.name AS module_name, m.lecturer AS module_lecturer
-            FROM lessons l
-            INNER JOIN modules m ON l.module_code = m.code
-            WHERE l.lesson_date LIKE ?
-            ORDER BY l.lesson_date ASC, l.start_time ASC
-        """.trimIndent()
-
-        val monthlyLessons = getConnection().use { conn ->
-            conn.prepareStatement(sql).use { pstmt ->
-                pstmt.setString(1, "$monthPrefix-%")
-                pstmt.executeQuery().use { rs -> mapResultSet(rs) }
-            }
-        }
-
-        return monthlyLessons.groupBy { it.date }
-    }
-
-    private fun mapResultSet(rs: ResultSet): List<Lesson> {
-        val results = mutableListOf<Lesson>()
-        while (rs.next()) {
-            val module = Module(
-                code = rs.getString("module_code"),
-                name = rs.getString("module_name"),
-                lecturer = rs.getString("module_lecturer")
-            )
-            results.add(
-                Lesson(
-                    id = rs.getString("id"),
-                    module = module,
-                    sessionTitle = rs.getString("session_title"),
-                    date = LocalDate.parse(rs.getString("lesson_date")),
-                    startTime = LocalTime.parse(rs.getString("start_time")),
-                    endTime = LocalTime.parse(rs.getString("end_time")),
-                    location = rs.getString("location"),
-                    attendanceType = AttendanceType.valueOf(rs.getString("attendance_type")),
-                    deliveryMode = DeliveryMode.valueOf(rs.getString("delivery_mode")),
-                    accessibleMapUrl = rs.getString("accessible_map_url"),
-                    accessNotes = rs.getString("access_notes")
+                //this is the set up for a relational db, allowing a link inbetween tables, ensures no duplicates.
+                """
+                CREATE TABLE IF NOT EXISTS modules (
+                    code TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    lecturer TEXT NOT NULL
                 )
+                """.trimIndent()
+
+
+            )
+
+
+
+            stmt.execute(//creating a lesson table (less) where there are different coloumns and establishign a clear Foreign Key
+                """
+                CREATE TABLE IF NOT EXISTS less (
+                    id TEXT PRIMARY KEY,
+                    module_code TEXT NOT NULL,
+                    session_title TEXT NOT NULL,
+                    less_date TEXT NOT NULL,
+                    start_time TEXT NOT NULL,
+                    end_time TEXT NOT NULL,
+                    location TEXT NOT NULL,
+                    attendance_type TEXT NOT NULL,
+                    delivery_mode TEXT NOT NULL,
+                    accessible_map_url TEXT,
+                    access_notes TEXT,
+                    FOREIGN KEY (module_code) REFERENCES modules(code)
+                )
+                """.trimIndent()
             )
         }
-        return results
     }
+
+    fun empty(): //this function makes sure that there exists less(). using gettconnection this allows tt_main.kt to insert or move on.
+            Boolean {
+
+        DriverManager.getConnection(url).use {
+                conn ->
+            val rs = conn.createStatement().executeQuery("SELECT COUNT(*) FROM less")
+
+
+            return rs.getInt(1) == 0
+
+        }
+
+
+    }
+
+
+
+
+    fun save_less(less: less) {/*this saves the lesson and the changes made to it. This also uses the Foreign Key from
+        from module_code, forcing modules to exist before a lesson does
+        */
+
+        DriverManager.getConnection(url).use {
+                conn ->
+            val module_stmt = conn.prepareStatement(
+
+                //here we set parameters by using place holders. Safely bound them too.
+                "INSERT OR REPLACE INTO modules (code, name, lecturer) VALUES (?, ?, ?)"
+
+            )
+
+
+            module_stmt.setString(1, less.module.code)
+            module_stmt.setString(2, less.module.name)
+            module_stmt.setString(3, less.module.lecturer)
+            module_stmt.executeUpdate()
+
+            val less_stmt = conn.prepareStatement(
+
+
+                """
+                INSERT OR REPLACE INTO less (
+                    id, module_code, session_title, less_date, start_time, end_time,
+                    location, attendance_type, delivery_mode, accessible_map_url, access_notes
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """.trimIndent()
+
+
+            )
+
+
+            less_stmt.setString(1, less.id)
+            less_stmt.setString(2, less.module.code)
+            less_stmt.setString(3, less.title)
+            less_stmt.setString(4, less.date.toString())
+            less_stmt.setString(5, less.start_time.toString())
+            less_stmt.setString(6, less.end_time.toString())
+            less_stmt.setString(7, less.location)
+            less_stmt.setString(8, less.att_type.name)
+            less_stmt.setString(9, less.deli_mode.name)
+            less_stmt.setString(10, less.accmap_url)
+            less_stmt.setString(11, less.notes)
+            less_stmt.executeUpdate()
+
+
+        }
+
+
+    }
+
+
+
+
+    fun map_update(id: String, url: String?, notes: String?) { /*updates the accessible map link and entry notes for a specific
+        lesson id in the db. turns blank strings into null so empty fields stay clean.
+        */
+
+        DriverManager.getConnection(this.url).use {
+                conn ->
+            val stmt = conn.prepareStatement(
+
+                //using placeholders again to safely update just the map url and notes for that one row
+                "UPDATE less SET accessible_map_url = ?, access_notes = ? WHERE id = ?"
+
+            )
+
+
+            stmt.setString(1, if (url.isNullOrBlank()) null else url)
+            stmt.setString(2, if (notes.isNullOrBlank()) null else notes)
+            stmt.setString(3, id)
+            stmt.executeUpdate()
+
+
+        }
+
+
+    }
+
+
+
+
+    private fun all_less(): List<less> { //pulls every single lesson from the db and joins it with its matching module info
+
+        val less = mutableListOf<less>()
+        val sql = """
+            SELECT l.*, m.name AS module_name, m.lecturer AS module_lecturer
+            FROM less l
+            JOIN modules m ON l.module_code = m.code
+            ORDER BY l.less_date ASC, l.start_time ASC
+        """.trimIndent()
+
+
+        DriverManager.getConnection(url).use {
+                conn ->
+            val rs = conn.createStatement().executeQuery(sql)
+
+            //loops through every row returned by SQLite and turns it into a less object
+            while (rs.next()) {
+                less.add(read_less(rs))
+            }
+
+
+        }
+
+
+        return less
+
+    }
+
+
+
+
+    fun day_less(date: LocalDate): //filters all_less() down to just the lessons happening on one specific date
+            List<less> {
+
+
+        return all_less().filter { it.date == date }
+
+
+    }
+
+
+
+
+    fun week_less(date: LocalDate): //finds the Monday to Sunday range for that week and groups the lessons by day of the week
+            Map<DayOfWeek, List<less>> {
+
+        val monday = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        val sunday = date.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
+
+
+        return all_less()
+            .filter { !it.date.isBefore(monday) && !it.date.isAfter(sunday) }
+            .groupBy { it.date.dayOfWeek }
+
+
+    }
+
+
+
+
+    fun month_less(year: Int, month: Int): //filters all_less() to the chosen year and month and groups them by calendar date
+            Map<LocalDate, List<less>> {
+
+        val filter = YearMonth.of(year, month)
+
+
+        return all_less()
+            .filter { YearMonth.from(it.date) == filter }
+            .groupBy { it.date }
+
+
+    }
+
+
+
+
+    private fun read_less(rs: ResultSet): less { /*helper function that takes a raw SQLite row (ResultSet)
+        and converts the text columns back into module and less objects.
+        */
+
+        val mod = module(
+            code = rs.getString("module_code"),
+            name = rs.getString("module_name"),
+            lecturer = rs.getString("module_lecturer")
+        )
+
+
+        return less(
+            id = rs.getString("id"),
+            module = mod,
+            title = rs.getString("session_title"),
+            date = LocalDate.parse(rs.getString("less_date")),
+            start_time = LocalTime.parse(rs.getString("start_time")),
+            end_time = LocalTime.parse(rs.getString("end_time")),
+            location = rs.getString("location"),
+            att_type = att.valueOf(rs.getString("attendance_type")),
+            deli_mode = deli.valueOf(rs.getString("delivery_mode")),
+            accmap_url = rs.getString("accessible_map_url"),
+            notes = rs.getString("access_notes")
+        )
+
+
+    }
+
+
 }
