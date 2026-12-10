@@ -571,3 +571,51 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font); }
   .overview-stat small { font-size: 9px; }
 }
 @media (prefers-reduced-motion: reduce) { .overview-icon svg, .overview-stat { transition: none; } }
+
+/* Lecture reminder pop-up was made with the help of AI (Claude). */
+.lecture-alert {
+  position: fixed;
+  z-index: 30;
+  top: 18px;
+  left: 50%;
+  display: flex;
+  overflow: hidden;
+  width: min(640px, calc(100vw - 28px));
+  align-items: center;
+  gap: 15px;
+  padding: 17px 16px 19px 18px;
+  border: 1px solid #1f2a22;
+  border-left: 6px solid #d08a57;
+  border-radius: 10px;
+  background: linear-gradient(112deg, #26332a 0%, #34463a 100%);
+  box-shadow: 0 22px 50px rgb(20 28 22 / 38%), 0 4px 12px rgb(20 28 22 / 20%);
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transform: translate(-50%, calc(-100% - 40px));
+  transition: transform .4s cubic-bezier(.2, .9, .3, 1.2), opacity .25s ease, visibility 0s linear .4s;
+}
+.lecture-alert.show { opacity: 1; pointer-events: auto; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; animation: alert-glow 1.6s ease-out .4s 3; }
+.lecture-alert::after { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: #d08a57; content: ""; transform-origin: left; transform: scaleX(0); }
+.lecture-alert.show::after { animation: alert-countdown 30s linear forwards; }
+.lecture-alert-icon { display: grid; width: 46px; height: 46px; flex: none; place-items: center; border-radius: 50%; background: #d08a57; color: #fff; box-shadow: 0 0 0 5px rgb(208 138 87 / 22%); }
+.lecture-alert-icon svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+.lecture-alert.show .lecture-alert-icon svg { animation: alert-ring .8s ease .4s 3; transform-origin: 50% 10%; }
+.lecture-alert-copy { display: grid; min-width: 0; gap: 3px; }
+.lecture-alert-label { justify-self: start; margin: 0 0 2px; padding: 2px 8px; border-radius: 20px; background: rgb(208 138 87 / 22%); color: #f2b98e; font-size: 10px; font-weight: 800; letter-spacing: 1.3px; }
+.lecture-alert-copy strong { color: #fff; font-size: 17px; line-height: 1.3; }
+.lecture-alert-copy span { color: #c9d4cb; font-size: 12px; }
+.lecture-alert-action { flex: none; margin-left: auto; padding: 10px 16px; border-radius: 6px; background: #fff; color: #26332a; font-size: 13px; font-weight: 800; text-decoration: none; transition: background .15s ease; }
+.lecture-alert-action:hover { background: #f2e6dc; }
+.lecture-alert-close { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #c9d4cb; cursor: pointer; font-size: 22px; line-height: 1; }
+.lecture-alert-action[hidden] + .lecture-alert-close { margin-left: auto; }
+.lecture-alert-close:hover { background: rgb(255 255 255 / 10%); color: #fff; }
+@keyframes alert-glow { 0% { box-shadow: 0 22px 50px rgb(20 28 22 / 38%), 0 0 0 0 rgb(208 138 87 / 55%); } 100% { box-shadow: 0 22px 50px rgb(20 28 22 / 38%), 0 0 0 16px rgb(208 138 87 / 0%); } }
+@keyframes alert-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.test-alert-button { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0; padding: 5px 10px; border: 1px dashed #b9c5b9; border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; font-size: 11px; font-weight: 650; }
+.test-alert-button::before { content: "🔔"; font-size: 11px; }
+.test-alert-button:hover { border-color: #68796c; background: #eeefe8; color: var(--ink); }
+@keyframes alert-ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+@media (max-width: 560px) { .lecture-alert { top: 10px; flex-wrap: wrap; } .lecture-alert-copy { flex: 1; } .lecture-alert-action { order: 3; width: 100%; margin-left: 61px; text-align: center; } }
+@media (prefers-reduced-motion: reduce) { .lecture-alert { transition: opacity .2s ease; } .lecture-alert.show, .lecture-alert.show .lecture-alert-icon svg { animation: none; } }

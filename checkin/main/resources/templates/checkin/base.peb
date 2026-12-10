@@ -1,0 +1,77 @@
+{# UI was made with the help of AI (Claude). #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Check In{% endblock %}</title>
+  <style>
+    :root {
+      --green: #527765;
+      --green-dark: #304b3e;
+      --green-wash: #edf4ef;
+      --ink: #29342f;
+      --muted: #7b8580;
+      --paper: #faf9f6;
+      --line: #ecebe5;
+      --accent: #d7a88c;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 Arial, "Helvetica Neue", Helvetica, sans-serif; }
+    [hidden] { display: none !important; }
+    .container { width: min(100%, 960px); margin: 0 auto; padding: 37px 24px 40px; }
+
+    .eyebrow { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+    .eyebrow-line { width: 19px; height: 2px; background: var(--accent); }
+    h1 { margin: 10px 0 24px; font-size: clamp(30px, 3.2vw, 42px); letter-spacing: -1.1px; line-height: 1.15; }
+
+    .hero-card { position: relative; overflow: hidden; padding: 28px 32px; border-radius: 20px; background: linear-gradient(112deg, #536f60 0%, #668372 68%, #809b87 100%); color: #fff; box-shadow: 0 14px 30px rgb(67 91 75 / 12%); }
+    .hero-label { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: #e0ebe2; font-size: 10px; font-weight: 800; letter-spacing: 1.4px; }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: #8eb49b; box-shadow: 0 0 0 4px #8eb49b22; }
+    .hero-card h2 { margin: 0 0 18px; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.7px; line-height: 1.17; }
+    #scan-button { display: inline-flex; min-height: 42px; align-items: center; padding: 0 18px; border: 0; border-radius: 12px; background: #fff; color: var(--green-dark); cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; transition: transform .18s ease; }
+    #scan-button:hover { transform: translateY(-1px); }
+    #scan-button:disabled { cursor: wait; opacity: .65; transform: none; }
+
+    #reader { max-width: 420px; margin: 18px auto 0; overflow: hidden; border-radius: 12px; }
+    #scan-result { margin: 12px 0 0; color: var(--green-dark); font-size: 13px; text-align: center; }
+    #scan-result:empty { display: none; }
+
+    .panel { margin-top: 18px; padding: 20px 21px; border: 1px solid var(--line); border-radius: 15px; background: #fff; box-shadow: 0 4px 15px rgb(57 69 60 / 3%); }
+    .panel h2 { margin: 0; font-size: 19px; letter-spacing: -.35px; }
+    #no-checkins { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+    #attendance-list { margin: 12px 0 0; padding: 0; list-style: none; }
+    #attendance-list li { padding: 12px 0 12px 32px; border-top: 1px solid var(--line); font-size: 13px; background: no-repeat 0 50% / 20px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23527765' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E"); }
+
+    #success-popup { width: min(100% - 32px, 380px); padding: 32px 28px 26px; border: 0; border-radius: 20px; background: #fff; color: var(--ink); text-align: center; box-shadow: 0 24px 60px rgb(48 64 54 / 22%); }
+    #success-popup[open] { animation: pop-in .22s ease-out; }
+    #success-popup::backdrop { background: rgb(41 52 47 / 30%); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .success-icon { display: grid; width: 60px; height: 60px; margin: 0 auto 16px; place-items: center; border-radius: 50%; background: linear-gradient(112deg, #536f60, #809b87); box-shadow: 0 0 0 8px var(--green-wash); }
+    .success-icon svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .success-label { margin: 0 0 6px; color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: 1.4px; }
+    #success-popup h2 { margin: 0 0 14px; font-size: 26px; letter-spacing: -.6px; }
+    .success-copy { margin: 0; color: var(--muted); font-size: 13px; }
+    .success-room { margin: 6px 0 4px; color: var(--green-dark); font-size: 22px; font-weight: 800; overflow-wrap: anywhere; }
+    .success-time { margin: 0 0 22px; color: var(--muted); font-size: 12px; }
+    .success-button { width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: #647f6e; color: #fff; cursor: pointer; font: inherit; font-size: 14px; font-weight: 700; }
+    .success-button:hover { background: var(--green-dark); }
+    .success-button:focus { outline: none; }
+    .success-button:focus-visible { outline: 3px solid #bad5c4; outline-offset: 2px; }
+    .success-redirect { margin: 12px 0 0; color: var(--muted); font-size: 11px; }
+    .success-redirect span { font-weight: 700; color: var(--green-dark); }
+    @keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+
+    @media (max-width: 560px) {
+      .container { padding: 23px 15px 30px; }
+      h1 { font-size: 29px; }
+      .hero-card { padding: 24px 19px; border-radius: 13px; }
+      .panel { padding: 16px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    {% block body %}{% endblock %}
+  </main>
+</body>
+</html>

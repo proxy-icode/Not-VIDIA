@@ -33,8 +33,8 @@ java {
 
 sourceSets {
     main {
-        kotlin.srcDirs("src", "mainpage/main/kotlin", "timetable", "notifications")
-        resources.srcDirs("resources", "mainpage/main/resources")
+        kotlin.srcDirs("src", "mainpage/main/kotlin", "checkin/main/kotlin", "timetable", "notifications")
+        resources.srcDirs("resources", "mainpage/main/resources", "checkin/main/resources")
     }
 }
 
